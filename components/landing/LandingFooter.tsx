@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeedbackButton } from "@/components/ui/FeedbackButton";
 
 export function LandingFooter() {
   return (
@@ -35,7 +36,10 @@ export function LandingFooter() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
           <span className="font-mono tracking-wider">CORON</span>
           <span>Structured AI Planning · Next.js &amp; Multi-Provider AI</span>
-          <span className="font-mono">2026</span>
+          <div className="flex items-center gap-4">
+            <FeedbackButton variant="link" />
+            <span className="font-mono">2026</span>
+          </div>
         </div>
       </div>
     </footer>

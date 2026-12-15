@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { FeedbackButton } from "@/components/ui/FeedbackButton";
 import { CreatePlan } from "@/components/dashboard/CreatePlan";
 import { ProgressOverview } from "@/components/dashboard/ProgressOverview";
 import { PlanCard } from "@/components/dashboard/PlanCard";
@@ -76,7 +77,8 @@ export function DashboardClient({
             <Logo />
           </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <FeedbackButton />
             <ThemeToggle compact />
 
             <Link

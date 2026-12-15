@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { FeedbackButton } from "@/components/ui/FeedbackButton";
 
 export function Navbar({ isSignedIn = false }: { isSignedIn?: boolean }) {
   return (
@@ -26,6 +27,7 @@ export function Navbar({ isSignedIn = false }: { isSignedIn?: boolean }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <FeedbackButton />
           <ThemeToggle />
           {isSignedIn ? (
             <Link
