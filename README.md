@@ -1,163 +1,168 @@
+<div align="center">
+
 # Coron
 
-> AI-powered smart planner — type a goal, let Gemini turn it into a prioritized, perfectly-timed plan.
+**Turn any goal into a prioritized, time-boxed execution plan.**
 
-Coron takes a single sentence like *"prepare for my data-science interview on Friday"* and produces a living, step-by-step plan: **what to do, when to do it, how to do it, and in what order** — rendered as an animated 3D-style timeline with priority levels (high / medium / low), time slots, and live progress tracking.
+[![Live App](https://img.shields.io/badge/Live%20App-coron.bpankaj.online-d4a853?style=for-the-badge&labelColor=0a0a0c)](https://coron.bpankaj.online)
+[![Next.js](https://img.shields.io/badge/Next.js-16-0a0a0c?style=for-the-badge&logo=nextdotjs&logoColor=f4f3ee)](https://nextjs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%207-0a0a0c?style=for-the-badge&logo=postgresql&logoColor=f4f3ee)](https://www.prisma.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-0a0a0c?style=for-the-badge&logo=typescript&logoColor=f4f3ee)](https://www.typescriptlang.org/)
 
----
+[Open Live App → **coron.bpankaj.online**](https://coron.bpankaj.online)
 
-## Features
-
-### 🧠 AI planning engine
-- Gemini builds a structured, JSON-validated plan: steps with how-to guidance, time windows, durations, and priority
-- Model fallback chain (`GEMINI_MODEL` → `gemini-2.5-pro` → `gemini-2.5-flash` → `gemini-2.0-flash`) keeps generation resilient
-- Strict-JSON prompt with deterministic parsing and value clamping
-
-### 🎨 Experience
-- Cinematic landing page with a **real-time 3D hero** (React Three Fiber), scroll-reveal sections, GSAP-powered footer
-- Plan timeline that **draws itself**, pulsing "up next" step, priority glow, live progress ring
-- 🎉 Confetti on every check-off and a completion celebration
-- Fully responsive dark glassmorphism design system
-
-### 🔐 Accounts & security
-- Signup / login with bcrypt-hashed passwords and signed JWT session cookies (httpOnly, sameSite)
-- **Email verification** with 6-digit codes sent via **Resend** (dev-mode fallback prints the code on-screen — no domain required for testing)
-- **User profiles** with avatar upload (client-side resized to 256×256) and display-name editing
-- In-memory **rate limiting** on every auth & plan API
-- Route protection via Next.js 16 `proxy`; server-side ownership checks on every plan request
-
-### 💾 Storage
-- Per-user persistence in **SQLite** via Prisma 7 (`dev.db`), including avatar images
-- Swap to PostgreSQL by changing the datasource adapter — no code changes required
+</div>
 
 ---
 
-## Tech stack
+## Overview
+
+**Coron** takes a plain-language objective—like *"Launch my portfolio before Friday evening"*—and turns it into a structured, step-by-step execution timeline with **what to do**, **when to do it**, **how to execute it**, **realistic minute estimates**, and **priority rankings** (`high` / `medium` / `low`).
+
+Built around a restrained 3-color Obsidian, Alabaster, and Champagne Gold design system, Coron pairs responsive editorial typography (`DM Sans`, `Newsreader`, `Space Mono`) with an interactive ASCII contour background, live completion tracking, and subtle Web Audio haptic feedback.
+
+<p align="center">
+  <img src="public/docs/hero.png" alt="Coron Hero & Live Plan Preview" width="100%" />
+</p>
+
+---
+
+## Capabilities
+
+<p align="center">
+  <img src="public/docs/capabilities.png" alt="Coron Capabilities Grid" width="100%" />
+</p>
+
+### Multi-Provider AI Planning Engine
+- **Resilient fallback chain**: Automatically routes across **Google Gemini** (`gemini-3.1-flash-lite` → `gemini-3.5-flash-lite` → `gemini-flash-latest` → `gemini-3.8-flash` → `gemini-4-hydrogen`), **Groq** (`llama-3.3-70b-versatile` → `llama-3.1-8b-instant`), and **OpenRouter** (`meta-llama/llama-3.3-70b-instruct:free` → `openrouter/free`).
+- **Per-model timeout & strict normalization**: `12s` timeout per model attempt keeps responses inside serverless limits, while `normalizePlan()` validates and clamps every step (`4–10` steps, `5–600` min durations, valid priority enums).
+- **Prompt-injection boundary**: Strips control characters and isolates user goal/deadline inputs inside untrusted data delimiters.
+
+### Execution Workspace & Experience
+- **Interactive plan timeline**: Highlights the active `"Up next"` step, tracks live completion percentage via SVG rings, supports safe inline plan deletion, and triggers completion confetti.
+- **Responsive 3-color design system**: Self-hosted `.woff2` fonts (`next/font/local`) with zero external font build dependencies, responsive across mobile, tablet, and desktop.
+- **Image-to-ASCII backdrop & Web Audio haptics**: Lightweight `<canvas>` topographic ASCII field (`BackgroundFX`) paired with 3 distinct Web Audio tactile clicks/pulses (`lib/sound.ts`).
+- **User profiles**: Client-cropped `256×256` avatar uploads stored in PostgreSQL and display-name management.
+
+### Security & Persistence
+- **PostgreSQL + Prisma 7**: Backed by `@prisma/adapter-pg` and `pg.Pool` with automatic `sslmode=verify-full` normalization and idle pool error handling.
+- **Session security**: `bcryptjs` (12 rounds, 72-byte ceiling), signed HS256 `httpOnly` / `sameSite=lax` JWT cookies via `jose`, and `tokenVersion` verification against PostgreSQL on every request so logout revokes active tokens server-side.
+- **Defense in depth**: CSRF origin verification on all mutating routes, request body byte-size limits (`readJsonBody`), per-IP + per-email rate limiting, JPEG/PNG/WebP magic-byte avatar validation, open-redirect sanitization, and strict HTTP security headers (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`).
+
+---
+
+## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| Framework | Next.js 16 (Turbopack, App Router) · React 19 |
-| Styling | Tailwind CSS v4 |
-| Animation | Framer Motion · GSAP (ScrollTrigger) |
-| 3D | React Three Fiber · drei |
-| Database / ORM | SQLite · Prisma 7 (better-sqlite3 adapter) |
-| Auth | jose (JWT) · bcryptjs |
-| AI | @google/generative-ai |
-| Email | Resend |
-| Validation | zod |
-| Extras | canvas-confetti |
+| Framework | Next.js 16 (App Router, Turbopack, `proxy.ts`) · React 19 · TypeScript 5 |
+| Styling & Fonts | Tailwind CSS v4 · Self-hosted `DM Sans`, `Newsreader`, `Space Mono` |
+| Animation & Audio | Framer Motion · `canvas-confetti` · Web Audio API haptics |
+| Database / ORM | PostgreSQL · Prisma 7 (`@prisma/adapter-pg`, `pg`) |
+| AI Providers | Google Gemini (`@google/generative-ai`) · Groq · OpenRouter |
+| Auth & Validation | `jose` (JWT) · `bcryptjs` · `zod` |
 
 ---
 
-## Getting started
+## Project Structure
+
+```text
+app/
+├── page.tsx                    # Landing page (hero, workflow, capabilities)
+├── login/ · signup/            # Authentication pages
+├── dashboard/                  # Plan generator, overview stats, plan cards
+├── dashboard/plans/[id]/       # Interactive step-by-step execution timeline
+├── dashboard/profile/          # Profile & avatar settings
+├── fonts/                      # Self-hosted .woff2 fonts
+└── api/
+    ├── auth/                   # register, login, logout, profile
+    └── plans/                  # list/create plans & get/toggle/delete by id
+components/
+├── landing/                    # Navbar, Hero, TerminalDemo, ValueRow, Features, Footer
+├── dashboard/                  # DashboardClient, CreatePlan, ProgressOverview, PlanCard
+├── plan/                       # PlanView, StepCard, ProgressRing, Confetti
+├── auth/ · profile/            # AuthForm, ProfileForm
+└── ui/                         # BackgroundFX (ASCII), Logo, HapticSoundProvider
+lib/
+├── prisma.ts · dal.ts          # PostgreSQL pool & verified session loader
+├── session.ts · security.ts    # JWT signing, CSRF, avatar magic-bytes, rate-limit helpers
+├── gemini.ts · prompt.ts       # Gemini / Groq / OpenRouter planner & normalization
+├── sound.ts · serialize.ts     # Web Audio haptic engine & DTO serializers
+proxy.ts                        # Next.js 16 route protection for /dashboard
+prisma/schema.prisma            # User, Plan, and Step models
+```
+
+---
+
+## API Overview
+
+| Method | Endpoint | Purpose | Protection |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Create account & issue session cookie | CSRF · IP & email rate limit |
+| `POST` | `/api/auth/login` | Authenticate & issue session cookie | CSRF · IP & email rate limit |
+| `POST` | `/api/auth/logout` | Increment `tokenVersion` & clear cookie | CSRF · Server-side revocation |
+| `PATCH` | `/api/auth/profile` | Update display name & avatar (`JPG`/`PNG`/`WebP`) | CSRF · Session · Magic-byte check |
+| `GET` / `POST` | `/api/plans` | List plans / generate new AI plan | CSRF · Session · Rate limit |
+| `GET` / `PATCH` / `DELETE` | `/api/plans/[id]` | Fetch plan / toggle step / delete plan | CSRF · Session · Ownership check |
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- Node.js 20+
-- A [Google AI Studio](https://aistudio.google.com/) API key for Gemini
-- *(Optional)* A [Resend](https://resend.com/) API key for real verification emails
+- **Node.js 20+**
+- A **PostgreSQL** database URL (e.g., [Neon](https://neon.tech/))
+- At least one AI provider key: [Google AI Studio](https://aistudio.google.com/), [Groq](https://console.groq.com/), or [OpenRouter](https://openrouter.ai/)
 
-### Installation
+### Local Setup
 
 ```bash
-# 1. Install dependencies
+# 1. Install dependencies & generate Prisma client
 npm install
 
 # 2. Copy the environment template
 cp .env.example .env
 
-# 3. Fill in your keys (see Configuration)
-# 4. Apply the database schema
+# 3. Generate a 32+ character AUTH_SECRET and fill in .env
+openssl rand -base64 32
+
+# 4. Apply PostgreSQL migrations
 npx prisma migrate deploy
 
-# 5. Start the dev server
-npm run dev          # → http://localhost:3000
+# 5. Start the development server
+npm run dev
 ```
 
-### Configuration
+Open [http://localhost:3000](http://localhost:3000).
+
+### Environment Variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | ✅ | SQLite file path (`file:./dev.db`) |
-| `GEMINI_API_KEY` | ✅ | Gemini API key from Google AI Studio |
-| `GEMINI_MODEL` | ✅ | Model name, e.g. `gemini-2.5-pro` |
-| `AUTH_SECRET` | ✅ | 32-byte secret — `openssl rand -base64 32` |
-| `RESEND_API_KEY` | optional | Enables real verification emails |
-| `RESEND_FROM_EMAIL` | optional | Verified sender, e.g. `Coron <noreply@yourdomain.com>` |
-
-> **No Resend key?** Verification codes are logged to the server console *and* shown on the verify page ("Testing mode") so you can test the full flow locally.
-
----
-
-## Project layout
-
-```
-app/
-├── page.tsx                    # Landing (3D hero, features, showcase)
-├── login/ · signup/            # Glassmorphism auth
-├── verify-email/               # 6-digit code verification
-├── dashboard/                  # Plan list, create form, stats
-├── dashboard/plans/[id]/       # Animated plan timeline
-├── dashboard/profile/          # Profile & avatar editing
-└── api/
-    ├── auth/register · login · logout · verify · resend · profile
-    └── plans/ · plans/[id]/    # CRUD + Gemini generation
-components/
-├── landing/ · dashboard/ · plan/ · auth/ · profile/ · ui/
-lib/
-├── prisma.ts · session.ts · dal.ts
-├── gemini.ts · prompt.ts · verify.ts · mail.ts
-├── rate-limit.ts · serialize.ts · types.ts
-proxy.ts                        # Auth redirects (Next 16 replaces middleware)
-prisma/schema.prisma            # User / VerificationCode / Plan / Step
-```
-
----
-
-## API overview
-
-| Method | Endpoint | Purpose | Rate limit |
-| --- | --- | --- | --- |
-| POST | `/api/auth/register` | Create account + send verification code | 10/min |
-| POST | `/api/auth/login` | Sign in (blocked until email verified) | 15/min |
-| POST | `/api/auth/logout` | Destroy session | — |
-| POST | `/api/auth/verify` | Verify 6-digit code, create session | 8/min |
-| POST | `/api/auth/resend` | Re-issue verification code | 3/min |
-| PATCH | `/api/auth/profile` | Update name / avatar | 10/min |
-| GET/POST | `/api/plans` | List / create plans (POST calls Gemini) | 6/5min |
-| GET/PATCH/DELETE | `/api/plans/[id]` | Fetch / update / delete a plan | 60/min |
-
----
-
-## Security
-
-- Passwords hashed with **bcrypt** (10 rounds); sessions are httpOnly, sameSite, signed JWTs (HS256, 30-day)
-- Verification codes stored as **SHA-256 hashes**, expire after 15 minutes, single-use; old codes invalidate on resend
-- Avatar uploads validated (type + size) and stored in-database as data URLs
-- Every plan route re-verifies the session and **plan ownership** before reading or mutating
-- In-memory rate limiting protects registration, login, verification, and plan generation endpoints
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`?sslmode=require`) |
+| `AUTH_SECRET` | Yes | 32+ character secret (`openssl rand -base64 32`) |
+| `GEMINI_API_KEY` | One AI key required | Google AI Studio API key |
+| `GEMINI_MODEL` | Optional | Preferred active Gemini model (default: `gemini-3.1-flash-lite`) |
+| `GROQ_API_KEY` | Optional fallback | Groq API key for automatic fallback |
+| `GROQ_MODEL` | Optional | Groq model (default: `llama-3.3-70b-versatile`) |
+| `OPENROUTER_API_KEY` | Optional fallback | OpenRouter API key for secondary fallback |
+| `OPENROUTER_MODEL` | Optional | OpenRouter model (default: `meta-llama/llama-3.3-70b-instruct:free`) |
 
 ---
 
 ## Scripts
 
 ```bash
-npm run dev      # Start dev server (Turbopack, port 3000)
-npm run build    # Production build
-npm run start    # Serve the production build
-npx tsc --noEmit # Typecheck
-npx eslint .     # Lint
+npm run dev        # Start Next.js dev server (Turbopack)
+npm run build      # Generate Prisma client & build for production
+npm run start      # Serve production build
+npm run lint       # Run ESLint
+npx tsc --noEmit   # Run TypeScript typecheck
+npm run db:deploy  # Apply Prisma migrations
 ```
 
 ---
 
-## Roadmap
-
-- [x] Email verification
-- [x] User profiles & avatar upload
-- [ ] Change email / password
-- [ ] PostgreSQL adapter + hosted deploys
-- [ ] File attachments (S3)
-
----
-
-<p align="center"><sub>Built with Next.js, React Three Fiber & Gemini. Not affiliated with Google.</sub></p>
+<div align="center">
+  <sub>Live at <a href="https://coron.bpankaj.online">coron.bpankaj.online</a> · Built with Next.js, PostgreSQL & Multi-Provider AI</sub>
+</div>
