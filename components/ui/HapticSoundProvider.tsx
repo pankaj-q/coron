@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { playTap } from "@/lib/sound";
+import { playTap, warmAudio } from "@/lib/sound";
 
 export function HapticSoundProvider() {
   useEffect(() => {
+    function handlePointerDown() {
+      warmAudio();
+    }
+
     function handlePointerClick(e: MouseEvent) {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -15,8 +19,12 @@ export function HapticSoundProvider() {
       playTap();
     }
 
+    document.addEventListener("pointerdown", handlePointerDown, { capture: true, passive: true });
     document.addEventListener("click", handlePointerClick, { capture: true });
-    return () => document.removeEventListener("click", handlePointerClick, { capture: true });
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, { capture: true });
+      document.removeEventListener("click", handlePointerClick, { capture: true });
+    };
   }, []);
 
   return null;

@@ -12,10 +12,14 @@ function getAudioContext(): AudioContext | null {
   if (!audioCtx) {
     audioCtx = new Ctx();
   }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
   return audioCtx;
+}
+
+export function warmAudio() {
+  const ctx = getAudioContext();
+  if (ctx && ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
 }
 
 function vibrate(ms: number) {
@@ -26,6 +30,44 @@ function vibrate(ms: number) {
   } catch {
     // Ignore unsupported environments
   }
+}
+
+function scheduleTone(
+  ctx: AudioContext,
+  opts: {
+    freqStart: number;
+    freqEnd: number;
+    durationSec: number;
+    gainPeak: number;
+    type?: OscillatorType;
+    delaySec?: number;
+  },
+) {
+  const now = ctx.currentTime + (opts.delaySec ?? 0);
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc.type = opts.type ?? "triangle";
+  osc.frequency.setValueAtTime(opts.freqStart, now);
+  osc.frequency.exponentialRampToValueAtTime(
+    Math.max(60, opts.freqEnd),
+    now + opts.durationSec,
+  );
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(3800, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(opts.gainPeak, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.durationSec);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + opts.durationSec + 0.015);
 }
 
 function playTone(opts: {
@@ -40,121 +82,105 @@ function playTone(opts: {
     const ctx = getAudioContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime + (opts.delaySec ?? 0);
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => scheduleTone(ctx, opts))
+        .catch(() => {});
+      return;
+    }
 
-    osc.type = opts.type ?? "triangle";
-    osc.frequency.setValueAtTime(opts.freqStart, now);
-    osc.frequency.exponentialRampToValueAtTime(
-      Math.max(40, opts.freqEnd),
-      now + opts.durationSec,
-    );
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1600, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(opts.gainPeak, now + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.durationSec);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + opts.durationSec + 0.01);
+    scheduleTone(ctx, opts);
   } catch {
     // Ignore audio context restrictions
   }
 }
 
 export function playTap() {
-  vibrate(6);
+  vibrate(10);
   playTone({
-    freqStart: 520,
-    freqEnd: 240,
-    durationSec: 0.018,
-    gainPeak: 0.028,
+    freqStart: 780,
+    freqEnd: 320,
+    durationSec: 0.04,
+    gainPeak: 0.28,
     type: "triangle",
   });
 }
 
 export function playSubmit() {
-  vibrate(10);
+  vibrate(14);
   playTone({
-    freqStart: 420,
-    freqEnd: 620,
-    durationSec: 0.024,
-    gainPeak: 0.032,
+    freqStart: 560,
+    freqEnd: 820,
+    durationSec: 0.045,
+    gainPeak: 0.3,
     type: "sine",
   });
   playTone({
-    freqStart: 640,
-    freqEnd: 820,
-    durationSec: 0.028,
-    gainPeak: 0.026,
+    freqStart: 840,
+    freqEnd: 1080,
+    durationSec: 0.055,
+    gainPeak: 0.26,
     type: "sine",
-    delaySec: 0.028,
+    delaySec: 0.042,
   });
 }
 
 export function playCheck(done: boolean) {
-  vibrate(done ? 12 : 6);
+  vibrate(done ? 16 : 10);
   if (done) {
     playTone({
-      freqStart: 540,
-      freqEnd: 780,
-      durationSec: 0.03,
-      gainPeak: 0.032,
+      freqStart: 620,
+      freqEnd: 920,
+      durationSec: 0.055,
+      gainPeak: 0.3,
       type: "sine",
     });
     playTone({
-      freqStart: 800,
-      freqEnd: 1040,
-      durationSec: 0.045,
-      gainPeak: 0.028,
+      freqStart: 940,
+      freqEnd: 1240,
+      durationSec: 0.075,
+      gainPeak: 0.28,
       type: "sine",
-      delaySec: 0.032,
+      delaySec: 0.048,
     });
   } else {
     playTone({
-      freqStart: 460,
-      freqEnd: 260,
-      durationSec: 0.024,
-      gainPeak: 0.025,
+      freqStart: 560,
+      freqEnd: 280,
+      durationSec: 0.045,
+      gainPeak: 0.26,
       type: "triangle",
     });
   }
 }
 
 export function playSuccess() {
-  vibrate(16);
+  vibrate(20);
   playTone({
-    freqStart: 587,
-    freqEnd: 587,
-    durationSec: 0.06,
-    gainPeak: 0.03,
+    freqStart: 659,
+    freqEnd: 659,
+    durationSec: 0.085,
+    gainPeak: 0.28,
     type: "sine",
   });
   playTone({
-    freqStart: 880,
-    freqEnd: 880,
-    durationSec: 0.09,
-    gainPeak: 0.028,
+    freqStart: 988,
+    freqEnd: 988,
+    durationSec: 0.13,
+    gainPeak: 0.26,
     type: "sine",
-    delaySec: 0.055,
+    delaySec: 0.07,
   });
 }
 
 export function playDelete() {
-  vibrate(12);
+  vibrate(16);
   playTone({
-    freqStart: 240,
-    freqEnd: 110,
-    durationSec: 0.035,
-    gainPeak: 0.035,
+    freqStart: 320,
+    freqEnd: 130,
+    durationSec: 0.065,
+    gainPeak: 0.34,
     type: "triangle",
   });
 }
