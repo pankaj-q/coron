@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof PlanQuotaError) {
       return NextResponse.json(
         {
-          error: `Gemini's free quota is busy right now. Please wait ${err.retryAfterSec} seconds and try again.`,
+          error: `AI quota is busy right now. Please wait ${err.retryAfterSec} seconds and try again.`,
           retryAfter: err.retryAfterSec,
         },
         {
@@ -100,8 +100,8 @@ export async function POST(req: NextRequest) {
       {
         error:
           status === 503
-            ? "Plan generation isn't set up yet. The admin needs to add a Gemini API key."
-            : "Gemini couldn't build this plan right now. Please try again in a minute.",
+            ? "Plan generation isn't set up yet. Add GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY."
+            : "Couldn't build this plan right now. Please try again in a minute.",
       },
       { status },
     );
