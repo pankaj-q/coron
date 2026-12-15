@@ -71,7 +71,7 @@ export function DashboardClient({
     <div className="min-h-screen pb-24">
       <header className="sticky top-0 z-40 border-b border-[#f4f3ee]/[0.08] bg-[#0a0a0c]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/dashboard" className="shrink-0">
+          <Link href="/" className="shrink-0" title="Go to home page">
             <Logo />
           </Link>
 

@@ -4,12 +4,17 @@ import { ValueRow } from "@/components/landing/ValueRow";
 import { Features } from "@/components/landing/Features";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { BackgroundFX } from "@/components/ui/BackgroundFX";
+import { getSession } from "@/lib/dal";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const session = await getSession().catch(() => null);
+
   return (
     <div className="relative min-h-screen text-[#f4f3ee]">
       <BackgroundFX />
-      <Navbar />
+      <Navbar isSignedIn={Boolean(session)} />
       <main>
         <Hero />
         <ValueRow />
