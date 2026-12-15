@@ -34,9 +34,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    root: process.cwd(),
-  },
+  ...(process.env.VERCEL ? {} : { turbopack: { root: process.cwd() } }),
   serverExternalPackages: ["pg"],
   async headers() {
     return [
