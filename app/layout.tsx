@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
-import { DM_Sans, Newsreader, Space_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { HapticSoundProvider } from "@/components/ui/HapticSoundProvider";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const dmSans = localFont({
+  src: "./fonts/dm-sans-var.woff2",
   variable: "--font-dmsans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 1000",
+  display: "swap",
 });
 
-const newsreader = Newsreader({
+const newsreader = localFont({
+  src: [
+    { path: "./fonts/newsreader-var.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/newsreader-italic-var.woff2", weight: "200 800", style: "italic" },
+  ],
   variable: "--font-editorial",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
-const spaceMono = Space_Mono({
+const spaceMono = localFont({
+  src: [
+    { path: "./fonts/space-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/space-mono-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +48,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${dmSans.variable} ${newsreader.variable} ${spaceMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#0a0a0c] text-[#f4f3ee] selection:bg-[#d4a853]/30 selection:text-[#f4f3ee]">
+      <body className="flex min-h-full flex-col text-[#f4f3ee] selection:bg-[#d4a853]/30 selection:text-[#f4f3ee]">
         <HapticSoundProvider />
         {children}
       </body>
