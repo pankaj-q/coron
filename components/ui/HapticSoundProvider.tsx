@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { playTap, warmAudio } from "@/lib/sound";
+import { playDelete, playSubmit, playTap, warmAudio } from "@/lib/sound";
 
 export function HapticSoundProvider() {
   useEffect(() => {
@@ -15,7 +15,17 @@ export function HapticSoundProvider() {
       const interactive = target.closest("a, button, [role='button']");
       if (!interactive) return;
       if ((interactive as HTMLButtonElement).disabled) return;
-      if (interactive.getAttribute("data-sound") === "custom") return;
+
+      const mode = interactive.getAttribute("data-sound");
+      if (mode === "custom" || mode === "none") return;
+      if (mode === "action") {
+        playSubmit();
+        return;
+      }
+      if (mode === "delete") {
+        playDelete();
+        return;
+      }
       playTap();
     }
 

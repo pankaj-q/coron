@@ -103,6 +103,7 @@ export function DashboardClient({
             <button
               onClick={handleLogout}
               disabled={loggingOut}
+              data-sound="delete"
               className="flex items-center gap-2 rounded-lg border border-[#f4f3ee]/12 bg-[#111115] px-3.5 py-2 text-xs font-medium text-[#9b9992] transition-colors hover:border-[#f4f3ee]/25 hover:text-[#f4f3ee] disabled:opacity-60 sm:text-sm"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">

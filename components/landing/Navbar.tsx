@@ -33,6 +33,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/signup"
+            data-sound="action"
             className="rounded-lg bg-[#d4a853] px-4 py-2 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b]"
           >
             Get started

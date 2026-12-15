@@ -1,6 +1,14 @@
 "use client";
 
 let audioCtx: AudioContext | null = null;
+let tapCycleIndex = 0;
+
+// Three subtle harmonic pitches cycled across consecutive UI taps
+const CONSECUTIVE_TAP_FREQS: ReadonlyArray<[number, number]> = [
+  [720, 300],
+  [840, 350],
+  [960, 400],
+];
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -96,67 +104,64 @@ function playTone(opts: {
   }
 }
 
+/**
+ * Sound 1: Minimal UI & navigation tap (cycles across 3 pitches on consecutive clicks).
+ */
 export function playTap() {
-  vibrate(10);
+  vibrate(8);
+  const [freqStart, freqEnd] = CONSECUTIVE_TAP_FREQS[tapCycleIndex % CONSECUTIVE_TAP_FREQS.length];
+  tapCycleIndex += 1;
   playTone({
-    freqStart: 780,
-    freqEnd: 320,
-    durationSec: 0.04,
-    gainPeak: 0.28,
+    freqStart,
+    freqEnd,
+    durationSec: 0.038,
+    gainPeak: 0.26,
     type: "triangle",
   });
 }
 
+/**
+ * Sound 2: Crisp confirm pulse for sends, form submissions, and step toggles.
+ */
 export function playSubmit() {
   vibrate(14);
   playTone({
-    freqStart: 560,
-    freqEnd: 820,
-    durationSec: 0.045,
-    gainPeak: 0.3,
+    freqStart: 540,
+    freqEnd: 780,
+    durationSec: 0.042,
+    gainPeak: 0.28,
     type: "sine",
   });
   playTone({
-    freqStart: 840,
-    freqEnd: 1080,
-    durationSec: 0.055,
-    gainPeak: 0.26,
+    freqStart: 820,
+    freqEnd: 1060,
+    durationSec: 0.052,
+    gainPeak: 0.25,
     type: "sine",
-    delaySec: 0.042,
+    delaySec: 0.04,
   });
 }
 
 export function playCheck(done: boolean) {
-  vibrate(done ? 16 : 10);
+  vibrate(done ? 14 : 8);
   if (done) {
-    playTone({
-      freqStart: 620,
-      freqEnd: 920,
-      durationSec: 0.055,
-      gainPeak: 0.3,
-      type: "sine",
-    });
-    playTone({
-      freqStart: 940,
-      freqEnd: 1240,
-      durationSec: 0.075,
-      gainPeak: 0.28,
-      type: "sine",
-      delaySec: 0.048,
-    });
+    playSubmit();
   } else {
     playTone({
-      freqStart: 560,
+      freqStart: 520,
       freqEnd: 280,
-      durationSec: 0.045,
-      gainPeak: 0.26,
+      durationSec: 0.042,
+      gainPeak: 0.25,
       type: "triangle",
     });
   }
 }
 
+/**
+ * Sound 3: Warm two-note chime for completed milestones, saved state, and delete actions.
+ */
 export function playSuccess() {
-  vibrate(20);
+  vibrate(18);
   playTone({
     freqStart: 659,
     freqEnd: 659,
@@ -177,10 +182,10 @@ export function playSuccess() {
 export function playDelete() {
   vibrate(16);
   playTone({
-    freqStart: 320,
+    freqStart: 310,
     freqEnd: 130,
     durationSec: 0.065,
-    gainPeak: 0.34,
+    gainPeak: 0.32,
     type: "triangle",
   });
 }

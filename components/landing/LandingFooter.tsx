@@ -20,6 +20,7 @@ export function LandingFooter() {
         <div className="mt-8 flex justify-center">
           <Link
             href="/signup"
+            data-sound="action"
             className="inline-flex items-center gap-2.5 rounded-xl bg-[#d4a853] px-7 py-3.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b]"
           >
             Start planning free

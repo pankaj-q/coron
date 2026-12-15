@@ -31,6 +31,7 @@ export function Hero() {
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/signup"
+              data-sound="action"
               className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#d4a853] px-6 py-3.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b]"
             >
               Create your first plan

@@ -196,6 +196,7 @@ export function ProfileForm({
               {image && (
                 <button
                   type="button"
+                  data-sound="delete"
                   onClick={() => {
                     setImage(null);
                     setSaved(false);
