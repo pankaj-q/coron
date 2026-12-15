@@ -186,4 +186,5 @@ vite.config.ts.timestamp-*
 # prisma
 dev.db
 dev.db-journal
+.env.local
 
