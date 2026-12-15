@@ -11,20 +11,20 @@ function MiniRing({ percent }: { percent: number }) {
   return (
     <div className="relative h-12 w-12 shrink-0">
       <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90">
-        <circle cx="24" cy="24" r={r} fill="none" stroke="rgba(244,243,238,0.1)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--line-strong)" strokeWidth="4" />
         <circle
           cx="24"
           cy="24"
           r={r}
           fill="none"
-          stroke="#d4a853"
+          stroke="var(--accent)"
           strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center font-mono text-[10px] font-bold tabular-nums text-[#f4f3ee]">
+      <span className="absolute inset-0 grid place-items-center font-mono text-[10px] font-bold tabular-nums text-foreground">
         {percent}%
       </span>
     </div>
@@ -57,47 +57,47 @@ export function PlanCard({ plan, index }: { plan: PlanDto; index: number }) {
     >
       <Link
         href={`/dashboard/plans/${plan.id}`}
-        className="group flex h-full flex-col justify-between rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115] p-5 transition-colors hover:border-[#d4a853]/40 hover:bg-[#17171c]"
+        className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-elevated"
       >
         <div>
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#9b9992]">
+              <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted">
                 <span>{dateLabel}</span>
                 {plan.deadline && (
-                  <span className="truncate rounded border border-[#d4a853]/25 bg-[#d4a853]/10 px-2 py-0.5 normal-case tracking-normal text-[#d4a853]">
+                  <span className="truncate rounded border border-accent/30 bg-accent/12 px-2 py-0.5 normal-case tracking-normal text-accent-text">
                     {plan.deadline}
                   </span>
                 )}
               </div>
-              <h3 className="line-clamp-2 font-display text-base font-semibold leading-snug text-[#f4f3ee]">
+              <h3 className="line-clamp-2 font-display text-base font-semibold leading-snug text-foreground">
                 {plan.title}
               </h3>
             </div>
             <MiniRing percent={percent} />
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs text-[#9b9992]">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs text-muted">
             <span className="font-mono tabular-nums">
               {done}/{plan.steps.length} steps
             </span>
-            <span className="text-[#f4f3ee]/20">·</span>
+            <span className="text-line-strong">·</span>
             <span className="font-mono tabular-nums">
               {plan.totalMinutes ? `~${Math.max(1, Math.round(plan.totalMinutes / 60))}h` : "—"}
             </span>
             <div className="ml-auto flex items-center gap-1.5">
               {p.high > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-[#d4a853]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#d4a853]">
+                <span className="inline-flex items-center gap-1 rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent-text">
                   H:{p.high}
                 </span>
               )}
               {p.medium > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-[#f4f3ee]/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#f4f3ee]/80">
+                <span className="inline-flex items-center gap-1 rounded bg-foreground/[0.07] px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
                   M:{p.medium}
                 </span>
               )}
               {p.low > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-[#f4f3ee]/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[#9b9992]">
+                <span className="inline-flex items-center gap-1 rounded bg-foreground/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-muted">
                   L:{p.low}
                 </span>
               )}
@@ -105,8 +105,8 @@ export function PlanCard({ plan, index }: { plan: PlanDto; index: number }) {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#f4f3ee]/[0.06] pt-3.5">
-          <span className="text-xs font-medium text-[#d4a853]">
+        <div className="mt-5 flex items-center justify-between border-t border-line pt-3.5">
+          <span className="text-xs font-medium text-accent-text">
             {percent === 100 ? "Completed" : "Open plan"}
           </span>
           <svg
@@ -114,7 +114,7 @@ export function PlanCard({ plan, index }: { plan: PlanDto; index: number }) {
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
-            className="h-4 w-4 text-[#9b9992] transition-transform group-hover:translate-x-0.5 group-hover:text-[#f4f3ee]"
+            className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
           >
             <path d="M5 12h14m0 0l-6-6m6 6l-6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

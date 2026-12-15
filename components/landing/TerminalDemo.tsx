@@ -27,20 +27,20 @@ export function TerminalDemo() {
   }, []);
 
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-[#f4f3ee]/10 bg-[#111115]">
-      <div className="flex items-center justify-between border-b border-[#f4f3ee]/[0.08] px-5 py-3.5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b9992]">
+    <div className="w-full overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-sm">
+      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
           Plan Preview
         </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#d4a853]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#d4a853]" />
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-accent-text">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           4 steps · ~4.8h
         </span>
       </div>
 
-      <div className="border-b border-[#f4f3ee]/[0.08] bg-[#0a0a0c]/60 px-5 py-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9b9992]">Input goal</p>
-        <p className="mt-1 text-sm font-medium text-[#f4f3ee]">
+      <div className="border-b border-line bg-surface-elevated/60 px-5 py-4">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Input goal</p>
+        <p className="mt-1 text-sm font-medium text-foreground">
           &ldquo;Launch my portfolio before Friday evening&rdquo;
         </p>
       </div>
@@ -54,8 +54,8 @@ export function TerminalDemo() {
               key={step.title}
               className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all duration-300 ${
                 active
-                  ? "border-[#f4f3ee]/[0.09] bg-[#17171c] opacity-100"
-                  : "border-transparent bg-[#111115] opacity-35"
+                  ? "border-line bg-surface-elevated opacity-100"
+                  : "border-transparent bg-surface opacity-35"
               }`}
             >
               <div className="min-w-0">
@@ -63,17 +63,17 @@ export function TerminalDemo() {
                   <span
                     className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
                       isHigh
-                        ? "bg-[#d4a853]/15 text-[#d4a853]"
-                        : "bg-[#f4f3ee]/[0.06] text-[#9b9992]"
+                        ? "bg-accent/15 text-accent-text"
+                        : "bg-foreground/[0.06] text-muted"
                     }`}
                   >
                     {step.priority}
                   </span>
-                  <span className="truncate font-mono text-[11px] text-[#9b9992]">{step.when}</span>
+                  <span className="truncate font-mono text-[11px] text-muted">{step.when}</span>
                 </div>
-                <p className="mt-1 truncate text-sm font-medium text-[#f4f3ee]">{step.title}</p>
+                <p className="mt-1 truncate text-sm font-medium text-foreground">{step.title}</p>
               </div>
-              <span className="shrink-0 font-mono text-xs tabular-nums text-[#9b9992]">
+              <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
                 {step.duration}
               </span>
             </div>

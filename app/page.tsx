@@ -12,15 +12,17 @@ export default async function Home() {
   const session = await getSession().catch(() => null);
 
   return (
-    <div className="relative min-h-screen text-[#f4f3ee]">
+    <div className="relative min-h-screen text-foreground">
       <BackgroundFX />
-      <Navbar isSignedIn={Boolean(session)} />
-      <main>
-        <Hero />
-        <ValueRow />
-        <Features />
-        <LandingFooter />
-      </main>
+      <div className="relative z-10">
+        <Navbar isSignedIn={Boolean(session)} />
+        <main>
+          <Hero />
+          <ValueRow />
+          <Features />
+          <LandingFooter />
+        </main>
+      </div>
     </div>
   );
 }

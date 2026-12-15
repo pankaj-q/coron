@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { CreatePlan } from "@/components/dashboard/CreatePlan";
 import { ProgressOverview } from "@/components/dashboard/ProgressOverview";
 import { PlanCard } from "@/components/dashboard/PlanCard";
@@ -68,20 +69,22 @@ export function DashboardClient({
   }
 
   return (
-    <div className="min-h-screen pb-24">
-      <header className="sticky top-0 z-40 border-b border-[#f4f3ee]/[0.08] bg-[#0a0a0c]/85 backdrop-blur-xl">
+    <div className="relative z-10 min-h-screen pb-24">
+      <header className="sticky top-0 z-40 border-b border-line bg-background/85 backdrop-blur-xl transition-colors">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0" title="Go to home page">
             <Logo />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <ThemeToggle compact />
+
             <Link
               href="/dashboard/profile"
-              className="group flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-[#17171c]"
+              className="group flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-surface-elevated"
               title="Edit profile"
             >
-              <div className="relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-[#f4f3ee]/15 bg-[#17171c] text-xs font-semibold text-[#d4a853]">
+              <div className="relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-line-strong bg-surface-elevated text-xs font-semibold text-accent-text">
                 {userImage ? (
                   <Image
                     src={userImage}
@@ -95,7 +98,7 @@ export function DashboardClient({
                   userName.charAt(0).toUpperCase()
                 )}
               </div>
-              <span className="hidden text-sm font-medium text-[#f4f3ee] sm:inline">
+              <span className="hidden text-sm font-medium text-foreground sm:inline">
                 {userName}
               </span>
             </Link>
@@ -104,7 +107,7 @@ export function DashboardClient({
               onClick={handleLogout}
               disabled={loggingOut}
               data-sound="delete"
-              className="flex items-center gap-2 rounded-lg border border-[#f4f3ee]/12 bg-[#111115] px-3.5 py-2 text-xs font-medium text-[#9b9992] transition-colors hover:border-[#f4f3ee]/25 hover:text-[#f4f3ee] disabled:opacity-60 sm:text-sm"
+              className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-muted transition-colors hover:bg-surface-elevated hover:text-foreground disabled:opacity-60 sm:text-sm"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
                 <path
@@ -124,23 +127,23 @@ export function DashboardClient({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#f4f3ee]/[0.08] pb-7"
+          className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-7"
         >
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d4a853]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-text">
               {mounted ? todayLabel() : "Today"}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee] sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
               {mounted ? `${timeOfDay()}, ${firstName}.` : `Welcome, ${firstName}.`}
             </h1>
-            <p className="mt-1.5 text-sm text-[#9b9992]">
+            <p className="mt-1.5 text-sm text-muted">
               Describe an objective and turn it into an{" "}
               <span className="word-highlight">ordered execution plan</span>.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#f4f3ee]/10 bg-[#111115] px-3.5 py-1.5 font-mono text-xs tabular-nums text-[#9b9992]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d4a853]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 font-mono text-xs tabular-nums text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             {plans.length > 0 ? `${doneSteps}/${totalSteps} steps done` : "Ready for first plan"}
           </div>
         </motion.div>
@@ -163,12 +166,12 @@ export function DashboardClient({
           {stats.map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115] px-5 py-5"
+              className="rounded-2xl border border-line bg-surface px-5 py-5"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b9992]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                 {s.label}
               </p>
-              <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-[#f4f3ee]">
+              <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-foreground">
                 {s.value}
               </p>
             </div>
@@ -176,24 +179,24 @@ export function DashboardClient({
         </div>
 
         <div className="mb-5 flex items-center gap-3">
-          <h2 className="font-display text-lg font-semibold tracking-[-0.015em] text-[#f4f3ee]">
+          <h2 className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground">
             Your plans
           </h2>
-          <span className="rounded-full border border-[#f4f3ee]/10 bg-[#111115] px-2.5 py-0.5 font-mono text-xs tabular-nums text-[#9b9992]">
+          <span className="rounded-full border border-line-strong bg-surface px-2.5 py-0.5 font-mono text-xs tabular-nums text-muted">
             {plans.length}
           </span>
-          <span className="h-px flex-1 bg-[#f4f3ee]/[0.08]" />
+          <span className="h-px flex-1 bg-line" />
         </div>
 
         {plans.length === 0 ? (
-          <div className="grid place-items-center rounded-2xl border border-dashed border-[#f4f3ee]/12 bg-[#111115]/60 px-6 py-16 text-center">
-            <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-[#d4a853]/30 bg-[#d4a853]/10 text-[#d4a853]">
+          <div className="grid place-items-center rounded-2xl border border-dashed border-line-strong bg-surface/70 px-6 py-16 text-center">
+            <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-accent/35 bg-accent/12 text-accent-text">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                 <path d="M12 5v14M5 12h14" strokeLinecap="round" />
               </svg>
             </div>
-            <h3 className="font-display text-lg font-semibold text-[#f4f3ee]">No plans yet</h3>
-            <p className="mt-1.5 max-w-sm text-sm text-[#9b9992]">
+            <h3 className="font-display text-lg font-semibold text-foreground">No plans yet</h3>
+            <p className="mt-1.5 max-w-sm text-sm text-muted">
               Enter your first goal above to generate a structured timeline with priorities and time blocks.
             </p>
           </div>

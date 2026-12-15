@@ -10,13 +10,13 @@ export function ProgressRing({ percent, size = 128 }: { percent: number; size?: 
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg viewBox="0 0 120 120" className="-rotate-90" style={{ width: size, height: size }}>
-        <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(244,243,238,0.08)" strokeWidth="8" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line-strong)" strokeWidth="8" />
         <motion.circle
           cx="60"
           cy="60"
           r={r}
           fill="none"
-          stroke="#d4a853"
+          stroke="var(--accent)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -27,10 +27,10 @@ export function ProgressRing({ percent, size = 128 }: { percent: number; size?: 
       </svg>
       <div className="absolute inset-0 grid place-items-center">
         <div className="text-center">
-          <span className="block font-display text-2xl font-semibold tabular-nums text-[#f4f3ee]">
+          <span className="block font-display text-2xl font-semibold tabular-nums text-foreground">
             {percent}%
           </span>
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#9b9992]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
             done
           </span>
         </div>

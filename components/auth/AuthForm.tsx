@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { LogoMark } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { playSubmit, playSuccess } from "@/lib/sound";
 
 type Mode = "login" | "signup";
@@ -64,22 +65,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
+    <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
+      <div className="fixed right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-[420px]"
       >
-        <div className="rounded-2xl border border-[#f4f3ee]/10 bg-[#111115] p-7 shadow-2xl shadow-black/60 sm:p-9">
+        <div className="rounded-2xl border border-line-strong bg-surface p-7 shadow-xl shadow-black/10 sm:p-9">
           <div className="mb-8 flex flex-col items-center text-center">
             <Link href="/" className="mb-5">
               <LogoMark className="h-11 w-11" />
             </Link>
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#f4f3ee] sm:text-3xl">
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
               {isLogin ? "Welcome back" : "Create your account"}
             </h1>
-            <p className="mt-2 text-sm text-[#9b9992]">
+            <p className="mt-2 text-sm text-muted">
               {isLogin
                 ? "Sign in to pick up where you left off."
                 : "Turn your next goal into a clear execution plan."}
@@ -133,7 +138,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </Field>
 
             {error && (
-              <p className="rounded-xl border border-[#d4a853]/35 bg-[#d4a853]/10 px-4 py-3 text-sm text-[#f4f3ee]">
+              <p className="rounded-xl border border-accent/40 bg-accent/12 px-4 py-3 text-sm text-foreground">
                 {error}
               </p>
             )}
@@ -142,7 +147,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               type="submit"
               disabled={loading}
               data-sound="custom"
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4a853] px-5 py-3 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && (
                 <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -154,11 +159,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </button>
           </form>
 
-          <p className="mt-6 border-t border-[#f4f3ee]/[0.08] pt-5 text-center text-sm text-[#9b9992]">
+          <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
             {isLogin ? "New to Coron?" : "Already have an account?"}{" "}
             <Link
               href={isLogin ? "/signup" : "/login"}
-              className="font-medium text-[#d4a853] transition-colors hover:text-[#e2ba6b]"
+              className="font-medium text-accent-text transition-colors hover:opacity-80"
             >
               {isLogin ? "Create an account" : "Log in"}
             </Link>
@@ -167,7 +172,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         <Link
           href="/"
-          className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-[#9b9992] transition-colors hover:text-[#f4f3ee]"
+          className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-muted transition-colors hover:text-foreground"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5">
             <path d="M19 12H5m0 0l6-6m-6 6l6 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -180,7 +185,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-[#f4f3ee]/10 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-[#f4f3ee] placeholder:text-[#9b9992]/50 outline-none transition focus:border-[#d4a853] focus:ring-1 focus:ring-[#d4a853]/30";
+  "w-full rounded-xl border border-line-strong bg-surface-elevated/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/30";
 
 function Field({
   label,
@@ -193,7 +198,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#9b9992]">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">
         {label}
       </label>
       {children}

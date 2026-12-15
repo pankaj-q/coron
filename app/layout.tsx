@@ -37,6 +37,16 @@ export const metadata: Metadata = {
     "Describe what you want to achieve. Coron builds a prioritized, realistic plan with clear next actions.",
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem("coron-theme");
+    var theme = saved === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -46,9 +56,13 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${dmSans.variable} ${newsreader.variable} ${spaceMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col text-[#f4f3ee] selection:bg-[#d4a853]/30 selection:text-[#f4f3ee]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-full flex-col text-foreground selection:bg-accent/30 selection:text-foreground">
         <HapticSoundProvider />
         {children}
       </body>

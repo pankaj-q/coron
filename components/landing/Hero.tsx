@@ -6,22 +6,22 @@ export function Hero() {
     <section className="relative pb-20 pt-16 sm:pb-28 sm:pt-24 lg:pt-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#f4f3ee]/10 bg-[#111115] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#d4a853]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d4a853]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent-text">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             Goal to Execution
           </span>
 
-          <h1 className="mt-7 font-display text-[clamp(2.5rem,5.5vw,4.4rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-[#f4f3ee]">
+          <h1 className="mt-7 font-display text-[clamp(2.5rem,5.5vw,4.4rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-foreground">
             Type a goal.
             <br />
-            <span className="font-[family-name:var(--font-editorial)] font-normal italic text-[#d4a853]">
+            <span className="font-[family-name:var(--font-editorial)] font-normal italic text-accent-text">
               Get the plan.
             </span>
             <br />
             Start doing.
           </h1>
 
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-[#9b9992] sm:text-lg">
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
             Describe what you need to accomplish in plain language. Coron turns ambiguity into{" "}
             <span className="word-highlight">prioritized steps</span>,{" "}
             <span className="word-highlight">realistic time blocks</span>, and one clear next
@@ -32,7 +32,7 @@ export function Hero() {
             <Link
               href="/signup"
               data-sound="action"
-              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#d4a853] px-6 py-3.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
             >
               Create your first plan
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
@@ -41,17 +41,17 @@ export function Hero() {
             </Link>
             <a
               href="#features"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#f4f3ee]/12 bg-[#111115] px-6 py-3.5 text-sm font-medium text-[#f4f3ee] transition-colors hover:border-[#f4f3ee]/25 hover:bg-[#17171c]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-6 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-elevated"
             >
               Explore features
             </a>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#f4f3ee]/[0.08] pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b9992]">
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             <span>Structured in seconds</span>
-            <span className="hidden text-[#f4f3ee]/20 sm:inline">/</span>
+            <span className="hidden text-line-strong sm:inline">/</span>
             <span>Private to your account</span>
-            <span className="hidden text-[#f4f3ee]/20 sm:inline">/</span>
+            <span className="hidden text-line-strong sm:inline">/</span>
             <span>Zero clutter</span>
           </div>
         </div>

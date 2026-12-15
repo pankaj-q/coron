@@ -6,15 +6,15 @@ import type { PlanStepDto } from "@/lib/types";
 const priorityMeta: Record<string, { label: string; cls: string }> = {
   high: {
     label: "High",
-    cls: "border-[#d4a853]/30 bg-[#d4a853]/12 text-[#d4a853]",
+    cls: "border-accent/35 bg-accent/14 text-accent-text",
   },
   medium: {
     label: "Medium",
-    cls: "border-[#f4f3ee]/12 bg-[#f4f3ee]/[0.06] text-[#f4f3ee]/85",
+    cls: "border-line-strong bg-foreground/[0.06] text-foreground/85",
   },
   low: {
     label: "Low",
-    cls: "border-[#f4f3ee]/10 bg-transparent text-[#9b9992]",
+    cls: "border-line bg-transparent text-muted",
   },
 };
 
@@ -39,10 +39,10 @@ export function StepCard({
       transition={{ duration: 0.35, delay: Math.min(step.stepNo * 0.05, 0.35) }}
       className={`rounded-2xl border p-5 transition-colors ${
         step.done
-          ? "border-[#f4f3ee]/[0.06] bg-[#111115]/60 opacity-70"
+          ? "border-line bg-surface/60 opacity-70"
           : isCurrent
-            ? "border-[#d4a853]/45 bg-[#17171c]"
-            : "border-[#f4f3ee]/[0.08] bg-[#111115] hover:border-[#f4f3ee]/16"
+            ? "border-accent/50 bg-surface-elevated"
+            : "border-line bg-surface hover:border-line-strong"
       }`}
     >
       <div className="flex items-start gap-4">
@@ -53,10 +53,10 @@ export function StepCard({
           aria-label={step.done ? "Mark as not done" : "Mark as done"}
           className={`relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all active:scale-95 ${
             step.done
-              ? "border-[#d4a853] bg-[#d4a853] text-[#0a0a0c]"
+              ? "border-accent bg-accent text-accent-ink"
               : isCurrent
-                ? "border-[#d4a853] bg-[#d4a853]/12 text-[#d4a853] hover:bg-[#d4a853]/20"
-                : "border-[#f4f3ee]/20 bg-[#0a0a0c] text-[#f4f3ee] hover:border-[#f4f3ee]/40"
+                ? "border-accent bg-accent/15 text-accent-text hover:bg-accent/25"
+                : "border-line-strong bg-surface-elevated text-foreground hover:border-foreground/40"
           }`}
         >
           {pending ? (
@@ -77,7 +77,7 @@ export function StepCard({
           <div className="flex flex-wrap items-center gap-2">
             <h3
               className={`font-display text-base font-semibold leading-snug ${
-                step.done ? "text-[#9b9992] line-through" : "text-[#f4f3ee]"
+                step.done ? "text-muted line-through" : "text-foreground"
               }`}
             >
               {step.title}
@@ -86,22 +86,22 @@ export function StepCard({
               {p.label}
             </span>
             {isCurrent && !step.done && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a853]/30 bg-[#d4a853]/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#d4a853]">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/35 bg-accent/12 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent-text">
                 Up next
               </span>
             )}
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#9b9992]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
             {step.when && <span>{step.when}</span>}
-            {step.when && <span className="text-[#f4f3ee]/20">·</span>}
+            {step.when && <span className="text-line-strong">·</span>}
             <span className="tabular-nums">~{step.duration} min</span>
           </div>
 
           {step.how && (
             <p
-              className={`mt-3 border-l border-[#f4f3ee]/12 pl-3 text-sm leading-relaxed ${
-                step.done ? "text-[#9b9992]/70" : "text-[#9b9992]"
+              className={`mt-3 border-l border-line-strong pl-3 text-sm leading-relaxed ${
+                step.done ? "text-muted/70" : "text-muted"
               }`}
             >
               {step.how}

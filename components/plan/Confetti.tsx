@@ -2,7 +2,7 @@
 
 import confetti from "canvas-confetti";
 
-const COLORS = ["#d4a853", "#e2ba6b", "#f4f3ee", "#9b9992"];
+const COLORS = ["#d4a853", "#b5852b", "#f4f3ee", "#111115"];
 
 export function fireConfetti() {
   confetti({

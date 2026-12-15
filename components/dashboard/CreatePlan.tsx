@@ -74,10 +74,10 @@ export function CreatePlan() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 grid place-items-center rounded-2xl border border-[#d4a853]/30 bg-[#0a0a0c]/92 backdrop-blur-sm"
+            className="absolute inset-0 z-20 grid place-items-center rounded-2xl border border-accent/35 bg-background/92 backdrop-blur-sm"
           >
             <div className="flex flex-col items-center px-6 text-center">
-              <div className="mb-5 h-10 w-10 animate-spin rounded-full border-2 border-[#d4a853]/25 border-t-[#d4a853]" />
+              <div className="mb-5 h-10 w-10 animate-spin rounded-full border-2 border-accent/25 border-t-accent" />
               <div className="h-6">
                 <AnimatePresence mode="wait">
                   <motion.p
@@ -85,7 +85,7 @@ export function CreatePlan() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="font-display text-base font-medium text-[#f4f3ee]"
+                    className="font-display text-base font-medium text-foreground"
                   >
                     {phases[phase]}
                   </motion.p>
@@ -96,7 +96,7 @@ export function CreatePlan() {
                   <span
                     key={i}
                     className={`h-1 w-6 rounded-full transition-colors ${
-                      i <= phase ? "bg-[#d4a853]" : "bg-[#f4f3ee]/10"
+                      i <= phase ? "bg-accent" : "bg-line-strong"
                     }`}
                   />
                 ))}
@@ -108,16 +108,16 @@ export function CreatePlan() {
 
       <form
         onSubmit={handleSubmit}
-        className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115]"
+        className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface"
       >
-        <div className="flex items-center justify-between border-b border-[#f4f3ee]/[0.08] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#f4f3ee]">Create a new plan</h2>
-            <p className="mt-0.5 text-xs text-[#9b9992]">
+            <h2 className="font-display text-base font-semibold text-foreground">Create a new plan</h2>
+            <p className="mt-0.5 text-xs text-muted">
               Specify your goal and optional deadline.
             </p>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a853]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-text">
             AI Planner
           </span>
         </div>
@@ -125,14 +125,14 @@ export function CreatePlan() {
         <div className="flex flex-1 flex-col justify-between p-6">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="task" className="text-xs font-medium uppercase tracking-wider text-[#9b9992]">
+              <label htmlFor="task" className="text-xs font-medium uppercase tracking-wider text-muted">
                 Goal
               </label>
               {task && (
                 <button
                   type="button"
                   onClick={() => setTask("")}
-                  className="text-xs text-[#9b9992] transition-colors hover:text-[#f4f3ee]"
+                  className="text-xs text-muted transition-colors hover:text-foreground"
                 >
                   Clear
                 </button>
@@ -145,14 +145,14 @@ export function CreatePlan() {
               rows={3}
               maxLength={2000}
               placeholder="e.g. Prepare for my data-science interview on Friday"
-              className="w-full resize-none rounded-xl border border-[#f4f3ee]/10 bg-[#0a0a0c] px-4 py-3 text-sm text-[#f4f3ee] placeholder:text-[#9b9992]/50 outline-none transition focus:border-[#d4a853] focus:ring-1 focus:ring-[#d4a853]/30"
+              className="w-full resize-none rounded-xl border border-line-strong bg-surface-elevated/60 px-4 py-3 text-sm text-foreground placeholder:text-muted/60 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/30"
             />
           </div>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
-              <label htmlFor="deadline" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#9b9992]">
-                Timeframe <span className="lowercase text-[#9b9992]/70">(optional)</span>
+              <label htmlFor="deadline" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">
+                Timeframe <span className="lowercase opacity-75">(optional)</span>
               </label>
               <input
                 id="deadline"
@@ -160,7 +160,7 @@ export function CreatePlan() {
                 onChange={(e) => setDeadline(e.target.value)}
                 maxLength={200}
                 placeholder="e.g. this Friday · today by 6pm"
-                className="w-full rounded-xl border border-[#f4f3ee]/10 bg-[#0a0a0c] px-4 py-3 text-sm text-[#f4f3ee] placeholder:text-[#9b9992]/50 outline-none transition focus:border-[#d4a853] focus:ring-1 focus:ring-[#d4a853]/30"
+                className="w-full rounded-xl border border-line-strong bg-surface-elevated/60 px-4 py-3 text-sm text-foreground placeholder:text-muted/60 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/30"
               />
             </div>
 
@@ -168,7 +168,7 @@ export function CreatePlan() {
               type="submit"
               disabled={!task.trim() || loading || cooldown > 0}
               data-sound="custom"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d4a853] px-6 py-3 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {cooldown > 0 ? (
                 <>Wait {cooldown}s</>
@@ -189,7 +189,7 @@ export function CreatePlan() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-4 overflow-hidden rounded-xl border border-[#d4a853]/35 bg-[#d4a853]/10 px-4 py-3 text-sm text-[#f4f3ee]"
+                className="mt-4 overflow-hidden rounded-xl border border-accent/40 bg-accent/12 px-4 py-3 text-sm text-foreground"
               >
                 {error}
               </motion.p>
