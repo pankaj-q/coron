@@ -49,6 +49,7 @@ export function StepCard({
         <button
           onClick={() => onToggle(step)}
           disabled={pending}
+          data-sound="custom"
           aria-label={step.done ? "Mark as not done" : "Mark as done"}
           className={`relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all active:scale-95 ${
             step.done

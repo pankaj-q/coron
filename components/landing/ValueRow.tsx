@@ -29,7 +29,7 @@ export function ValueRow() {
               Workflow
             </p>
             <h2 className="mt-2.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#f4f3ee] sm:text-3xl">
-              Three steps from vague to done.
+              Three steps from vague to <span className="word-highlight">done</span>.
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#9b9992]">

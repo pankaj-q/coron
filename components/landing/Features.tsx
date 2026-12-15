@@ -137,7 +137,7 @@ export function Features() {
             Capabilities
           </p>
           <h2 className="mt-2.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#f4f3ee] sm:text-3xl">
-            Quiet precision from start to finish.
+            Quiet precision from <span className="word-highlight">start to finish</span>.
           </h2>
         </div>
 

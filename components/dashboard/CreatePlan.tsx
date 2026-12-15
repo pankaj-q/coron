@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { playSubmit, playSuccess } from "@/lib/sound";
 
 const phases = [
   "Reading your goal…",
@@ -38,6 +39,7 @@ export function CreatePlan() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!task.trim() || loading || cooldown > 0) return;
+    playSubmit();
     setError(null);
     setLoading(true);
     setPhase(0);
@@ -54,6 +56,7 @@ export function CreatePlan() {
         setError(data.error ?? "Couldn't build that plan right now. Try again in a minute.");
         return;
       }
+      playSuccess();
       router.push(`/dashboard/plans/${data.plan.id}`);
       router.refresh();
     } catch {
@@ -164,6 +167,7 @@ export function CreatePlan() {
             <button
               type="submit"
               disabled={!task.trim() || loading || cooldown > 0}
+              data-sound="custom"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d4a853] px-6 py-3 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {cooldown > 0 ? (

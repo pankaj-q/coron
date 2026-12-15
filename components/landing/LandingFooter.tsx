@@ -14,7 +14,8 @@ export function LandingFooter() {
           </span>
         </h2>
         <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-[#9b9992] sm:text-base">
-          Less deciding what comes next. More shipping what matters.
+          Less deciding what comes next. More{" "}
+          <span className="word-highlight">shipping what matters</span>.
         </p>
         <div className="mt-8 flex justify-center">
           <Link

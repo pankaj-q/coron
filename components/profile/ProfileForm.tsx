@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { playSubmit, playSuccess } from "@/lib/sound";
 
 async function processImage(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
@@ -72,6 +73,7 @@ export function ProfileForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!dirty || loading) return;
+    playSubmit();
     setError(null);
     setSaved(false);
     setLoading(true);
@@ -87,6 +89,7 @@ export function ProfileForm({
         setError(data.error ?? "Couldn't save your profile.");
         return;
       }
+      playSuccess();
       setSaved(true);
       router.refresh();
     } catch {
@@ -264,6 +267,7 @@ export function ProfileForm({
             <button
               type="submit"
               disabled={!dirty || loading}
+              data-sound="custom"
               className="rounded-xl bg-[#d4a853] px-6 py-2.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? "Saving…" : "Save changes"}

@@ -102,4 +102,13 @@ body {
   .link-underline:hover::after {
     width: 100%;
   }
+
+  .word-highlight {
+    background: rgba(212, 168, 83, 0.12);
+    color: #f4f3ee;
+    border-bottom: 1px solid rgba(212, 168, 83, 0.55);
+    padding: 0.04rem 0.32rem;
+    border-radius: 4px;
+    font-weight: 500;
+  }
 }

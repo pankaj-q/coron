@@ -22,8 +22,10 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-lg text-base leading-relaxed text-[#9b9992] sm:text-lg">
-            Describe what you need to accomplish in plain language. Coron turns ambiguity into
-            prioritized steps, realistic time blocks, and one clear next action.
+            Describe what you need to accomplish in plain language. Coron turns ambiguity into{" "}
+            <span className="word-highlight">prioritized steps</span>,{" "}
+            <span className="word-highlight">realistic time blocks</span>, and one clear next
+            action.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">

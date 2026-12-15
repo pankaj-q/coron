@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { LogoMark } from "@/components/ui/Logo";
+import { playSubmit, playSuccess } from "@/lib/sound";
 
 type Mode = "login" | "signup";
 
@@ -34,6 +35,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    playSubmit();
     setError(null);
     setLoading(true);
 
@@ -51,6 +53,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       }
 
       const safeNext = isLogin ? sanitizeNextPath(searchParams.get("next")) : "/dashboard";
+      playSuccess();
       router.push(safeNext);
       router.refresh();
     } catch {
@@ -138,6 +141,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <button
               type="submit"
               disabled={loading}
+              data-sound="custom"
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4a853] px-5 py-3 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && (

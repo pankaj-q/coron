@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ProgressRing } from "@/components/plan/ProgressRing";
 import { StepCard } from "@/components/plan/StepCard";
 import { fireConfetti, fireBigConfetti } from "@/components/plan/Confetti";
+import { playCheck, playDelete, playSuccess } from "@/lib/sound";
 import type { PlanDto, PlanStepDto } from "@/lib/types";
 
 export function PlanView({ plan: initial }: { plan: PlanDto }) {
@@ -26,13 +27,17 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
   useEffect(() => {
     if (allDone && !celebrated.current) {
       celebrated.current = true;
-      const t = setTimeout(fireBigConfetti, 250);
+      const t = setTimeout(() => {
+        playSuccess();
+        fireBigConfetti();
+      }, 250);
       return () => clearTimeout(t);
     }
   }, [allDone]);
 
   async function toggle(step: PlanStepDto) {
     const nextDone = !step.done;
+    playCheck(nextDone);
     setSteps((prev) => prev.map((s) => (s.id === step.id ? { ...s, done: nextDone } : s)));
     setPending(step.id);
     setError(null);
@@ -58,6 +63,7 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
 
   async function handleDeletePlan() {
     if (deleting) return;
+    playDelete();
     setDeleting(true);
     setError(null);
     try {
@@ -108,6 +114,7 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
               type="button"
               onClick={handleDeletePlan}
               disabled={deleting}
+              data-sound="custom"
               className="rounded-lg bg-[#d4a853] px-3 py-1.5 text-xs font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] disabled:opacity-60"
             >
               {deleting ? "Deleting…" : "Confirm delete"}

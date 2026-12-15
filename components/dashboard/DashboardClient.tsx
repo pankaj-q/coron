@@ -133,7 +133,8 @@ export function DashboardClient({
               {mounted ? `${timeOfDay()}, ${firstName}.` : `Welcome, ${firstName}.`}
             </h1>
             <p className="mt-1.5 text-sm text-[#9b9992]">
-              Describe an objective and turn it into an ordered execution plan.
+              Describe an objective and turn it into an{" "}
+              <span className="word-highlight">ordered execution plan</span>.
             </p>
           </div>
 
