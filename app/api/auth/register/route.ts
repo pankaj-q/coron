@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
+import { assertSessionConfig, encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
-import { getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
+import { classifyServerError, getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(60),
@@ -65,6 +65,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    assertSessionConfig();
+
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existing) {
       return NextResponse.json(
@@ -97,7 +99,7 @@ export async function POST(req: NextRequest) {
     }
     console.error("[register] error:", err);
     return NextResponse.json(
-      { error: "Could not create account right now. Check server configuration." },
+      { error: classifyServerError(err, "Could not create account right now. Check server configuration.") },
       { status: 500 },
     );
   }

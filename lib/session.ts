@@ -34,6 +34,10 @@ function getEncodedSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
+export function assertSessionConfig(): void {
+  getEncodedSecret();
+}
+
 export async function encrypt(payload: TokenPayload): Promise<string> {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })

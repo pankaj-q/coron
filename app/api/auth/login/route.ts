@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
+import { assertSessionConfig, encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
-import { getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
+import { classifyServerError, getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
   email: z.string().trim().email().max(120),
@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    assertSessionConfig();
+
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
       select: { id: true, passwordHash: true, tokenVersion: true },
@@ -86,7 +88,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[login] error:", err);
     return NextResponse.json(
-      { error: "Could not sign in right now. Check server configuration." },
+      { error: classifyServerError(err, "Could not sign in right now. Check server configuration.") },
       { status: 500 },
     );
   }

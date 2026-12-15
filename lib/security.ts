@@ -144,3 +144,29 @@ export function validateAvatarDataUrl(
 
   return { ok: true, value: dataUrl };
 }
+
+export function classifyServerError(err: unknown, fallback: string): string {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  const code = (err as { code?: string })?.code ?? "";
+
+  if (message.includes("AUTH_SECRET")) {
+    return "Server configuration error: AUTH_SECRET is missing or under 32 characters.";
+  }
+  if (message.includes("DATABASE_URL")) {
+    return "Server configuration error: DATABASE_URL is not configured.";
+  }
+  if (code === "P2021" || /relation .* does not exist/i.test(message)) {
+    return "Database tables are not initialized. Run prisma migrate deploy against your database.";
+  }
+  if (
+    code === "ECONNREFUSED" ||
+    code === "ENOTFOUND" ||
+    code === "ETIMEDOUT" ||
+    code === "P1001" ||
+    /password authentication failed|ssl|certificate|timeout/i.test(message)
+  ) {
+    return "Could not connect to PostgreSQL. Verify DATABASE_URL and SSL settings.";
+  }
+
+  return fallback;
+}
