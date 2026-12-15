@@ -2,7 +2,32 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildPlanPrompt } from "@/lib/prompt";
 import type { GeneratedPlan, Priority } from "@/lib/types";
 
-const DEFAULT_MODELS = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"];
+const DEFAULT_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-latest",
+  "gemini-3.8-flash",
+  "gemini-4-hydrogen",
+];
+
+const DEPRECATED_PREFIXES = ["gemini-1.5-", "gemini-2.0-", "gemini-2.5-"];
+const PER_MODEL_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
 
 export class PlanQuotaError extends Error {
   retryAfterSec: number;
@@ -16,7 +41,9 @@ export class PlanQuotaError extends Error {
 
 function modelCandidates() {
   const configured = process.env.GEMINI_MODEL?.trim();
-  const list = configured ? [configured, ...DEFAULT_MODELS] : DEFAULT_MODELS;
+  const useConfigured =
+    configured && !DEPRECATED_PREFIXES.some((prefix) => configured.startsWith(prefix));
+  const list = useConfigured ? [configured, ...DEFAULT_MODELS] : DEFAULT_MODELS;
   return [...new Set(list.filter(Boolean))];
 }
 
@@ -82,7 +109,11 @@ export async function generatePlan(task: string, deadline?: string): Promise<Gen
         },
       });
 
-      const result = await generativeModel.generateContent(prompt);
+      const result = await withTimeout(
+        generativeModel.generateContent(prompt),
+        PER_MODEL_TIMEOUT_MS,
+        model,
+      );
       const text = result.response.text();
       const cleaned = text
         .trim()
