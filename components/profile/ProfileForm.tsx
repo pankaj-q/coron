@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
 async function processImage(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
-  const img = new Image();
+  const img = new window.Image();
   img.src = url;
   await new Promise((res, rej) => {
     img.onload = () => res(null);
@@ -49,8 +51,8 @@ export function ProfileForm({
 
   async function handleFile(file: File | undefined | null) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file (JPG, PNG or WebP).");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please choose a JPG, PNG, or WebP image.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -61,6 +63,7 @@ export function ProfileForm({
       const dataUrl = await processImage(file);
       setImage(dataUrl);
       setError(null);
+      setSaved(false);
     } catch {
       setError("Couldn't read that image. Try another one.");
     }
@@ -96,35 +99,37 @@ export function ProfileForm({
   const initial = (name.trim() || "U").charAt(0).toUpperCase();
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-24 pt-10 sm:px-6">
+    <div className="mx-auto max-w-2xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.35 }}
         className="mb-8"
       >
-        <a
+        <Link
           href="/dashboard"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-white"
+          className="mb-5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#9b9992] transition-colors hover:text-[#f4f3ee]"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-            <path d="M15 12H3m0 0l6-6m-6 6l6 6" strokeLinecap="round" strokeLinejoin="round" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5">
+            <path d="M19 12H5m0 0l6-6m-6 6l6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Back to dashboard
-        </a>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-white">Profile</h1>
-        <p className="mt-2 text-slate-400">Your photo and display name across Coron.</p>
+        </Link>
+        <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]">
+          Profile
+        </h1>
+        <p className="mt-1.5 text-sm text-[#9b9992]">Manage your photo and display name.</p>
       </motion.div>
 
       <motion.form
         onSubmit={handleSubmit}
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]"
+        transition={{ duration: 0.4, delay: 0.05 }}
+        className="overflow-hidden rounded-2xl border border-[#f4f3ee]/10 bg-[#111115]"
       >
-        <div className="border-b border-white/5 px-6 py-5">
-          <h2 className="font-display text-lg font-bold text-white">Account details</h2>
+        <div className="border-b border-[#f4f3ee]/[0.08] px-6 py-4">
+          <h2 className="text-sm font-semibold text-[#f4f3ee]">Account details</h2>
         </div>
 
         <div className="p-6 sm:p-8">
@@ -142,31 +147,33 @@ export function ProfileForm({
                 setDragging(false);
                 handleFile(e.dataTransfer.files[0]);
               }}
-              className={`group relative grid h-32 w-32 shrink-0 place-items-center overflow-hidden rounded-full ring-4 transition-all ${
+              className={`group relative grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-full border transition-all ${
                 dragging
-                  ? "ring-cyan-400/70"
-                  : "ring-white/10 group-hover:ring-violet-400/60"
+                  ? "border-[#d4a853]"
+                  : "border-[#f4f3ee]/15 hover:border-[#d4a853]/70"
               }`}
             >
               {image ? (
-                <img src={image} alt={name} className="h-full w-full object-cover" />
+                <Image
+                  src={image}
+                  alt={name}
+                  width={112}
+                  height={112}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
               ) : (
-                <span className="grid h-full w-full place-items-center bg-gradient-to-br from-violet-600/40 to-cyan-500/40 text-5xl font-bold text-white">
+                <span className="grid h-full w-full place-items-center bg-[#17171c] font-display text-4xl font-semibold text-[#d4a853]">
                   {initial}
                 </span>
               )}
-              <span className="absolute inset-0 grid place-items-center bg-black/55 opacity-0 transition-opacity group-hover:opacity-100">
-                <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
-                    <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Change photo
-                </span>
+              <span className="absolute inset-0 grid place-items-center bg-[#0a0a0c]/75 opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="text-xs font-medium text-[#f4f3ee]">Change photo</span>
               </span>
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={(e) => {
                   handleFile(e.target.files?.[0]);
@@ -176,16 +183,21 @@ export function ProfileForm({
             </button>
 
             <div className="flex-1 text-center sm:text-left">
-              <h3 className="font-display text-xl font-bold text-white">{name || "Your name"}</h3>
-              <p className="mt-0.5 text-sm text-slate-500">{user.email}</p>
-              <p className="mt-3 text-sm text-slate-400">
-                Click the photo to upload, or drag &amp; drop. Photos are resized to 256&times;256.
+              <h3 className="font-display text-lg font-semibold text-[#f4f3ee]">
+                {name || "Your name"}
+              </h3>
+              <p className="mt-0.5 text-sm text-[#9b9992]">{user.email}</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#9b9992]">
+                Click or drag a JPG, PNG, or WebP photo here. Images are cropped and resized to 256&times;256.
               </p>
               {image && (
                 <button
                   type="button"
-                  onClick={() => setImage(null)}
-                  className="mt-3 text-sm font-semibold text-rose-300 transition-colors hover:text-rose-200"
+                  onClick={() => {
+                    setImage(null);
+                    setSaved(false);
+                  }}
+                  className="mt-3 text-xs font-medium text-[#d4a853] transition-colors hover:text-[#e2ba6b]"
                 >
                   Remove photo
                 </button>
@@ -193,31 +205,36 @@ export function ProfileForm({
             </div>
           </div>
 
-          <div className="mt-8">
-            <label htmlFor="name" className="mb-1.5 block text-sm font-semibold text-slate-300">
-              Display name
-            </label>
-            <input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              minLength={2}
-              maxLength={60}
-              className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
-            />
-          </div>
+          <div className="mt-8 space-y-5">
+            <div>
+              <label htmlFor="name" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#9b9992]">
+                Display name
+              </label>
+              <input
+                id="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setSaved(false);
+                }}
+                minLength={2}
+                maxLength={60}
+                className="w-full rounded-xl border border-[#f4f3ee]/10 bg-[#0a0a0c] px-4 py-3 text-sm text-[#f4f3ee] placeholder:text-[#9b9992]/50 outline-none transition focus:border-[#d4a853] focus:ring-1 focus:ring-[#d4a853]/30"
+              />
+            </div>
 
-          <div className="mt-6">
-            <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-300">
-              Email
-            </label>
-            <input
-              id="email"
-              value={user.email}
-              disabled
-              className="w-full cursor-not-allowed rounded-2xl border border-white/5 bg-white/[0.02] px-4 py-3.5 text-base text-slate-500 outline-none"
-            />
-            <p className="mt-1.5 text-xs text-slate-500">Your email can&apos;t be changed yet.</p>
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#9b9992]">
+                Email
+              </label>
+              <input
+                id="email"
+                value={user.email}
+                disabled
+                className="w-full cursor-not-allowed rounded-xl border border-[#f4f3ee]/[0.06] bg-[#0a0a0c]/50 px-4 py-3 text-sm text-[#9b9992]/70 outline-none"
+              />
+              <p className="mt-1.5 text-xs text-[#9b9992]/80">Your account email cannot be changed.</p>
+            </div>
           </div>
 
           <AnimatePresence>
@@ -226,7 +243,7 @@ export function ProfileForm({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-6 overflow-hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+                className="mt-5 overflow-hidden rounded-xl border border-[#d4a853]/35 bg-[#d4a853]/10 px-4 py-3 text-sm text-[#f4f3ee]"
               >
                 {error}
               </motion.p>
@@ -236,25 +253,22 @@ export function ProfileForm({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-6 overflow-hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+                className="mt-5 overflow-hidden rounded-xl border border-[#f4f3ee]/15 bg-[#17171c] px-4 py-3 text-sm text-[#f4f3ee]"
               >
-                Profile saved.
+                Profile updated.
               </motion.p>
             )}
           </AnimatePresence>
 
-          <div className="mt-8 flex items-center gap-3">
-            <motion.button
-              whileTap={{ scale: 0.97 }}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button
               type="submit"
               disabled={!dirty || loading}
-              className="rounded-2xl bg-emerald-500 px-7 py-3 text-base font-bold text-slate-950 shadow-xl shadow-emerald-500/25 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-xl bg-[#d4a853] px-6 py-2.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? "Saving…" : "Save changes"}
-            </motion.button>
-            {!dirty && (
-              <span className="text-sm text-slate-500">No changes yet</span>
-            )}
+            </button>
+            {!dirty && <span className="text-xs text-[#9b9992]">No unsaved changes</span>}
           </div>
         </div>
       </motion.form>

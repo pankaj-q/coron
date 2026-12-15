@@ -3,30 +3,18 @@
 import { motion } from "framer-motion";
 import type { PlanStepDto } from "@/lib/types";
 
-const priorityConfig: Record<
-  string,
-  { label: string; badge: string; node: string; glow: string; chip: string }
-> = {
+const priorityMeta: Record<string, { label: string; cls: string }> = {
   high: {
     label: "High",
-    badge: "bg-rose-500/15 text-rose-300 ring-rose-400/30",
-    node: "bg-rose-400",
-    glow: "shadow-[0_0_16px_2px] shadow-rose-500/60",
-    chip: "text-rose-400",
+    cls: "border-[#d4a853]/30 bg-[#d4a853]/12 text-[#d4a853]",
   },
   medium: {
     label: "Medium",
-    badge: "bg-amber-500/15 text-amber-300 ring-amber-400/30",
-    node: "bg-amber-400",
-    glow: "shadow-[0_0_16px_2px] shadow-amber-500/60",
-    chip: "text-amber-400",
+    cls: "border-[#f4f3ee]/12 bg-[#f4f3ee]/[0.06] text-[#f4f3ee]/85",
   },
   low: {
     label: "Low",
-    badge: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30",
-    node: "bg-emerald-400",
-    glow: "shadow-[0_0_16px_2px] shadow-emerald-500/60",
-    chip: "text-emerald-400",
+    cls: "border-[#f4f3ee]/10 bg-transparent text-[#9b9992]",
   },
 };
 
@@ -41,102 +29,78 @@ export function StepCard({
   pending: boolean;
   onToggle: (step: PlanStepDto) => void;
 }) {
-  const p = priorityConfig[step.priority] ?? priorityConfig.medium;
+  const p = priorityMeta[step.priority] ?? priorityMeta.medium;
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: step.stepNo * 0.12, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative overflow-hidden rounded-2xl transition-all duration-300 ${
+      transition={{ duration: 0.35, delay: Math.min(step.stepNo * 0.05, 0.35) }}
+      className={`rounded-2xl border p-5 transition-colors ${
         step.done
-          ? "glass opacity-75"
+          ? "border-[#f4f3ee]/[0.06] bg-[#111115]/60 opacity-70"
           : isCurrent
-            ? "glass-strong glow-border ring-1 ring-violet-400/30"
-            : "glass hover:bg-white/[0.07]"
+            ? "border-[#d4a853]/45 bg-[#17171c]"
+            : "border-[#f4f3ee]/[0.08] bg-[#111115] hover:border-[#f4f3ee]/16"
       }`}
     >
-      <div
-        className={`absolute left-0 top-0 h-full w-1 transition-colors ${
-          step.done ? "bg-emerald-400/80" : p.node
-        }`}
-      />
-
-      <div className="flex items-start gap-4 p-5">
+      <div className="flex items-start gap-4">
         <button
           onClick={() => onToggle(step)}
           disabled={pending}
           aria-label={step.done ? "Mark as not done" : "Mark as done"}
-          className={`relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-all duration-300 active:scale-90 ${
+          className={`relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all active:scale-95 ${
             step.done
-              ? "bg-gradient-to-br from-emerald-400 to-teal-500 text-[#04231a] shadow-lg shadow-emerald-500/40"
-              : `bg-white/5 ring-2 ${isCurrent ? `${p.node} ${p.glow}` : "ring-white/20"} hover:bg-white/10`
+              ? "border-[#d4a853] bg-[#d4a853] text-[#0a0a0c]"
+              : isCurrent
+                ? "border-[#d4a853] bg-[#d4a853]/12 text-[#d4a853] hover:bg-[#d4a853]/20"
+                : "border-[#f4f3ee]/20 bg-[#0a0a0c] text-[#f4f3ee] hover:border-[#f4f3ee]/40"
           }`}
         >
-          {pending && (
-            <svg className="absolute h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+          {pending ? (
+            <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
             </svg>
-          )}
-          {!pending &&
-            (step.done ? (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="h-4 w-4">
-                <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            ) : (
-              <span className="font-display text-sm font-bold text-white">{step.stepNo}</span>
-            ))}
-          {isCurrent && !step.done && (
-            <span className="absolute inset-0 animate-pulse-ring rounded-full ring-2 ring-violet-400/50" />
+          ) : step.done ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" className="h-4 w-4">
+              <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : (
+            <span className="font-mono text-xs font-bold tabular-nums">{step.stepNo}</span>
           )}
         </button>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3
-              className={`font-display text-base font-bold leading-snug ${
-                step.done ? "text-slate-400 line-through" : "text-white"
+              className={`font-display text-base font-semibold leading-snug ${
+                step.done ? "text-[#9b9992] line-through" : "text-[#f4f3ee]"
               }`}
             >
               {step.title}
             </h3>
-            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ${p.badge}`}>
+            <span className={`rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${p.cls}`}>
               {p.label}
             </span>
-            {isCurrent && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-300 ring-1 ring-violet-400/30">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute h-full w-full animate-ping rounded-full bg-violet-300" />
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-violet-300" />
-                </span>
+            {isCurrent && !step.done && (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a853]/30 bg-[#d4a853]/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#d4a853]">
                 Up next
               </span>
             )}
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
-            {step.when && (
-              <span className="inline-flex items-center gap-1.5">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-cyan-400">
-                  <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" />
-                </svg>
-                {step.when}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-fuchsia-400">
-                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" />
-              </svg>
-              ~{step.duration} min
-            </span>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#9b9992]">
+            {step.when && <span>{step.when}</span>}
+            {step.when && <span className="text-[#f4f3ee]/20">·</span>}
+            <span className="tabular-nums">~{step.duration} min</span>
           </div>
 
           {step.how && (
             <p
-              className={`mt-2.5 border-l-2 pl-3 text-sm leading-relaxed ${
-                step.done ? "border-white/10 text-slate-500" : "border-white/10 text-slate-300"
+              className={`mt-3 border-l border-[#f4f3ee]/12 pl-3 text-sm leading-relaxed ${
+                step.done ? "text-[#9b9992]/70" : "text-[#9b9992]"
               }`}
             >
               {step.how}

@@ -2,44 +2,33 @@
 
 import confetti from "canvas-confetti";
 
-const COLORS = ["#a78bfa", "#22d3ee", "#f472b6", "#34d399", "#fbbf24", "#818cf8"];
+const COLORS = ["#d4a853", "#e2ba6b", "#f4f3ee", "#9b9992"];
 
 export function fireConfetti() {
-  const base = {
-    spread: 360,
-    ticks: 70,
-    gravity: 0.9,
-    decay: 0.93,
-    startVelocity: 32,
+  confetti({
+    particleCount: 48,
+    spread: 65,
+    origin: { x: 0.5, y: 0.65 },
     colors: COLORS,
     disableForReducedMotion: true,
-  };
-
-  confetti({ ...base, particleCount: 70, origin: { x: 0.5, y: 0.6 } });
-  confetti({ ...base, particleCount: 45, angle: 60, spread: 70, origin: { x: 0, y: 0.8 } });
-  confetti({ ...base, particleCount: 45, angle: 120, spread: 70, origin: { x: 1, y: 0.8 } });
-
-  setTimeout(() => {
-    confetti({ ...base, particleCount: 50, scalar: 0.8, origin: { x: 0.3, y: 0.5 } });
-    confetti({ ...base, particleCount: 50, scalar: 0.8, origin: { x: 0.7, y: 0.5 } });
-  }, 350);
+  });
 }
 
 export function fireBigConfetti() {
-  const end = Date.now() + 1200;
+  const end = Date.now() + 900;
   const frame = () => {
     confetti({
-      particleCount: 5,
+      particleCount: 4,
       angle: 60,
-      spread: 60,
+      spread: 55,
       origin: { x: 0 },
       colors: COLORS,
       disableForReducedMotion: true,
     });
     confetti({
-      particleCount: 5,
+      particleCount: 4,
       angle: 120,
-      spread: 60,
+      spread: 55,
       origin: { x: 1 },
       colors: COLORS,
       disableForReducedMotion: true,

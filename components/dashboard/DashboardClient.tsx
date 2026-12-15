@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -44,30 +45,15 @@ export function DashboardClient({
 
   const totalSteps = plans.reduce((n, p) => n + p.steps.length, 0);
   const doneSteps = plans.reduce((n, p) => n + p.steps.filter((s) => s.done).length, 0);
-  const completedPlans = plans.filter((p) => p.steps.length > 0 && p.steps.every((s) => s.done)).length;
+  const completedPlans = plans.filter(
+    (p) => p.steps.length > 0 && p.steps.every((s) => s.done),
+  ).length;
+  const firstName = userName.trim().split(" ")[0] || "there";
 
   const stats = [
-    {
-      label: "Total plans",
-      value: plans.length,
-      chip: "from-violet-500 to-indigo-500 shadow-violet-500/25",
-      glow: "group-hover:shadow-violet-500/40",
-      icon: "M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm9 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V6zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3zm9 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3z",
-    },
-    {
-      label: "Steps completed",
-      value: `${doneSteps}/${totalSteps}`,
-      chip: "from-cyan-500 to-sky-500 shadow-cyan-500/25",
-      glow: "group-hover:shadow-cyan-500/40",
-      icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-    },
-    {
-      label: "Plans finished",
-      value: completedPlans,
-      chip: "from-emerald-500 to-teal-500 shadow-emerald-500/25",
-      glow: "group-hover:shadow-emerald-500/40",
-      icon: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1v12zm0 0v6",
-    },
+    { label: "Total plans", value: plans.length },
+    { label: "Steps completed", value: `${doneSteps}/${totalSteps}` },
+    { label: "Plans finished", value: completedPlans },
   ];
 
   async function handleLogout() {
@@ -83,153 +69,132 @@ export function DashboardClient({
 
   return (
     <div className="min-h-screen pb-24">
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#05060f]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[96rem] items-center justify-between px-5 py-3.5 sm:px-6">
-          <Logo />
+      <header className="sticky top-0 z-40 border-b border-[#f4f3ee]/[0.08] bg-[#0a0a0c]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link href="/dashboard" className="shrink-0">
+            <Logo />
+          </Link>
+
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard/profile"
-              className="group hidden items-center gap-2.5 sm:flex"
+              className="group flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-[#17171c]"
               title="Edit profile"
             >
-              <div className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 text-sm font-bold text-white ring-2 ring-white/10 transition group-hover:ring-violet-400/60">
+              <div className="relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-[#f4f3ee]/15 bg-[#17171c] text-xs font-semibold text-[#d4a853]">
                 {userImage ? (
-                  <img src={userImage} alt={userName} className="h-full w-full object-cover" />
+                  <Image
+                    src={userImage}
+                    alt={userName}
+                    width={32}
+                    height={32}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   userName.charAt(0).toUpperCase()
                 )}
-                <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/25" />
               </div>
-              <span className="text-sm font-medium text-slate-300">{userName}</span>
+              <span className="hidden text-sm font-medium text-[#f4f3ee] sm:inline">
+                {userName}
+              </span>
             </Link>
-            <Link
-              href="/dashboard/profile"
-              className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 text-sm font-bold text-white ring-2 ring-white/10 transition hover:ring-violet-400/60 sm:hidden"
-              title="Edit profile"
-            >
-              {userImage ? (
-                <img src={userImage} alt={userName} className="h-full w-full object-cover" />
-              ) : (
-                userName.charAt(0).toUpperCase()
-              )}
-            </Link>
+
             <button
               onClick={handleLogout}
               disabled={loggingOut}
-              className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10 disabled:opacity-60"
+              className="flex items-center gap-2 rounded-lg border border-[#f4f3ee]/12 bg-[#111115] px-3.5 py-2 text-xs font-medium text-[#9b9992] transition-colors hover:border-[#f4f3ee]/25 hover:text-[#f4f3ee] disabled:opacity-60 sm:text-sm"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-                <path d="M15 12H3m0 0l4-4m-4 4l4 4m9-11h4a1 1 0 011 1v12a1 1 0 01-1 1h-4" strokeLinecap="round" strokeLinejoin="round" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                <path
+                  d="M15 12H3m0 0l4-4m-4 4l4 4m9-11h4a1 1 0 011 1v12a1 1 0 01-1 1h-4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
-              {loggingOut ? "Signing out…" : "Sign out"}
+              <span>{loggingOut ? "Signing out…" : "Sign out"}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[96rem] px-5 pt-10 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8 flex flex-wrap items-end justify-between gap-4"
+          transition={{ duration: 0.4 }}
+          className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#f4f3ee]/[0.08] pb-7"
         >
           <div>
-            <p className="mb-1.5 text-sm font-medium text-violet-300">{mounted ? todayLabel() : "Today"}</p>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              {mounted ? `${timeOfDay()}, ${userName.split(" ")[0]}.` : `Welcome, ${userName.split(" ")[0]}.`}
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d4a853]">
+              {mounted ? todayLabel() : "Today"}
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee] sm:text-4xl">
+              {mounted ? `${timeOfDay()}, ${firstName}.` : `Welcome, ${firstName}.`}
             </h1>
-            <p className="mt-2 text-slate-400">
-              Describe a goal — big or small — and watch your plan unfold.
+            <p className="mt-1.5 text-sm text-[#9b9992]">
+              Describe an objective and turn it into an ordered execution plan.
             </p>
           </div>
-          <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-slate-300">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 text-emerald-400">
-              <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" strokeLinejoin="round" />
-            </svg>
-            {plans.length > 0 ? `${doneSteps}/${totalSteps} steps done` : "Ready for your first plan"}
-          </span>
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#f4f3ee]/10 bg-[#111115] px-3.5 py-1.5 font-mono text-xs tabular-nums text-[#9b9992]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d4a853]" />
+            {plans.length > 0 ? `${doneSteps}/${totalSteps} steps done` : "Ready for first plan"}
+          </div>
         </motion.div>
 
-        <div className="mb-10 grid gap-5 lg:grid-cols-3">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="lg:col-span-2"
-          >
+        <div className="mb-8 grid gap-5 lg:grid-cols-3">
+          <div className="lg:col-span-2">
             <CreatePlan />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.18 }}
-          >
+          </div>
+          <div>
             <ProgressOverview
               doneSteps={doneSteps}
               totalSteps={totalSteps}
               completedPlans={completedPlans}
               totalPlans={plans.length}
             />
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-          className="mb-10 grid gap-5 sm:grid-cols-3"
-        >
+        <div className="mb-10 grid gap-4 sm:grid-cols-3">
           {stats.map((s) => (
             <div
               key={s.label}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.05]"
+              className="rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115] px-5 py-5"
             >
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-              <div className="flex items-start justify-between">
-                <div className={`grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-shadow duration-300 ${s.chip} ${s.glow}`}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5.5 w-5.5">
-                    <path d={s.icon} strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 text-slate-600 transition-colors group-hover:text-slate-400">
-                  <path d="M4.5 12h15m-6-6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
-              <p className="mt-6 font-display text-3xl font-bold tracking-tight text-white">{s.value}</p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500">{s.label}</p>
-              <div className={`mt-5 h-0.5 w-8 rounded-full bg-gradient-to-r transition-all duration-300 group-hover:w-full ${s.chip.split(" ")[0]} to-transparent`} />
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b9992]">
+                {s.label}
+              </p>
+              <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-[#f4f3ee]">
+                {s.value}
+              </p>
             </div>
           ))}
-        </motion.div>
+        </div>
 
-        <div className="mb-6 flex items-center gap-3">
-          <h2 className="font-display text-xl font-bold text-white">Your plans</h2>
-          <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-400">
+        <div className="mb-5 flex items-center gap-3">
+          <h2 className="font-display text-lg font-semibold tracking-[-0.015em] text-[#f4f3ee]">
+            Your plans
+          </h2>
+          <span className="rounded-full border border-[#f4f3ee]/10 bg-[#111115] px-2.5 py-0.5 font-mono text-xs tabular-nums text-[#9b9992]">
             {plans.length}
           </span>
-          <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
+          <span className="h-px flex-1 bg-[#f4f3ee]/[0.08]" />
         </div>
 
         {plans.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="grid place-items-center rounded-3xl border border-white/10 bg-white/[0.03] py-20 text-center"
-          >
-            <div className="relative mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600/20 to-cyan-500/20 ring-1 ring-white/10">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-7 w-7 text-violet-300">
-                <path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8M2 12h4m12 0h4m-16.7 2.1l2.8-2.8m8.6-8.6l2.8-2.8" strokeLinecap="round" />
-                <circle cx="12" cy="12" r="3" />
+          <div className="grid place-items-center rounded-2xl border border-dashed border-[#f4f3ee]/12 bg-[#111115]/60 px-6 py-16 text-center">
+            <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-[#d4a853]/30 bg-[#d4a853]/10 text-[#d4a853]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                <path d="M12 5v14M5 12h14" strokeLinecap="round" />
               </svg>
-              <span className="absolute inset-0 animate-pulse-ring rounded-2xl ring-1 ring-violet-400/40" />
             </div>
-            <h3 className="font-display text-xl font-bold text-white">No plans yet</h3>
-            <p className="mt-2 max-w-sm text-sm text-slate-400">
-              Type your first goal above and let Gemini build you a beautiful, prioritized plan.
+            <h3 className="font-display text-lg font-semibold text-[#f4f3ee]">No plans yet</h3>
+            <p className="mt-1.5 max-w-sm text-sm text-[#9b9992]">
+              Enter your first goal above to generate a structured timeline with priorities and time blocks.
             </p>
-          </motion.div>
+          </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {plans.map((plan, i) => (

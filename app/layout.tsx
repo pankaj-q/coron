@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Courier_Prime, DM_Sans, Newsreader, Space_Grotesk, Space_Mono } from "next/font/google";
+import { DM_Sans, Newsreader, Space_Mono } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -8,10 +8,11 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
-const grotesk = Space_Grotesk({
-  variable: "--font-grotesk",
+const newsreader = Newsreader({
+  variable: "--font-editorial",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600"],
 });
 
 const spaceMono = Space_Mono({
@@ -20,25 +21,13 @@ const spaceMono = Space_Mono({
   weight: ["400", "700"],
 });
 
-const editorial = Newsreader({
-  variable: "--font-editorial",
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-});
-
-const courier = Courier_Prime({
-  variable: "--font-courier",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "Coron — AI turns your goal into a winning plan",
+    default: "Coron — Turn your goal into an execution plan",
     template: "%s · Coron",
   },
   description:
-    "Tell Coron what you want to achieve. It builds a smart, prioritized, perfectly-timed plan — visualized like nothing you've seen before.",
+    "Describe what you want to achieve. Coron builds a prioritized, realistic plan with clear next actions.",
 };
 
 export default function RootLayout({
@@ -50,9 +39,11 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${dmSans.variable} ${grotesk.variable} ${spaceMono.variable} ${editorial.variable} ${courier.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${newsreader.variable} ${spaceMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-[#0a0a0c] text-[#f4f3ee] selection:bg-[#d4a853]/30 selection:text-[#f4f3ee]">
+        {children}
+      </body>
     </html>
   );
 }

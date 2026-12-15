@@ -5,35 +5,26 @@ import { motion } from "framer-motion";
 import type { PlanDto } from "@/lib/types";
 
 function MiniRing({ percent }: { percent: number }) {
-  const r = 20;
+  const r = 19;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - percent / 100);
   return (
-    <div className="relative h-14 w-14 shrink-0">
-      <svg viewBox="0 0 52 52" className="h-14 w-14 -rotate-90">
-        <circle cx="26" cy="26" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="5" />
-        <motion.circle
-          cx="26"
-          cy="26"
+    <div className="relative h-12 w-12 shrink-0">
+      <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="rgba(244,243,238,0.1)" strokeWidth="4" />
+        <circle
+          cx="24"
+          cy="24"
           r={r}
           fill="none"
-          stroke="url(#miniGrad)"
-          strokeWidth="5"
+          stroke="#d4a853"
+          strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          whileInView={{ strokeDashoffset: offset }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.2 }}
+          strokeDashoffset={offset}
         />
-        <defs>
-          <linearGradient id="miniGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#22d3ee" />
-          </linearGradient>
-        </defs>
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-[11px] font-bold text-white">
+      <span className="absolute inset-0 grid place-items-center font-mono text-[10px] font-bold tabular-nums text-[#f4f3ee]">
         {percent}%
       </span>
     </div>
@@ -53,79 +44,80 @@ export function PlanCard({ plan, index }: { plan: PlanDto; index: number }) {
   const percent = plan.steps.length ? Math.round((done / plan.steps.length) * 100) : 0;
   const p = priorityCount(plan.steps);
 
-  const created = new Date(plan.createdAt);
-  const dateLabel = created.toLocaleDateString(undefined, {
+  const dateLabel = new Date(plan.createdAt).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
   });
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.08, 0.5) }}
+      transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
     >
       <Link
         href={`/dashboard/plans/${plan.id}`}
-        className="group relative block h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-all duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.05]"
+        className="group flex h-full flex-col justify-between rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115] p-5 transition-colors hover:border-[#d4a853]/40 hover:bg-[#17171c]"
       >
-        <div className={`h-1 w-full bg-gradient-to-r ${percent === 100 ? "from-emerald-500 to-teal-400" : "from-violet-500 to-cyan-400"}`} />
-        <div className="p-6">
+        <div>
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#9b9992]">
                 <span>{dateLabel}</span>
                 {plan.deadline && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-rose-300 ring-1 ring-rose-400/20">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3">
-                      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" />
-                    </svg>
+                  <span className="truncate rounded border border-[#d4a853]/25 bg-[#d4a853]/10 px-2 py-0.5 normal-case tracking-normal text-[#d4a853]">
                     {plan.deadline}
                   </span>
                 )}
               </div>
-              <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-white">
+              <h3 className="line-clamp-2 font-display text-base font-semibold leading-snug text-[#f4f3ee]">
                 {plan.title}
               </h3>
             </div>
             <MiniRing percent={percent} />
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <span className="text-xs text-slate-400">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs text-[#9b9992]">
+            <span className="font-mono tabular-nums">
               {done}/{plan.steps.length} steps
             </span>
-            <span className="text-slate-700">·</span>
-            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-cyan-400">
-                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" />
-              </svg>
-              ~{plan.totalMinutes ? `${Math.round(plan.totalMinutes / 60)}h` : "—"}
+            <span className="text-[#f4f3ee]/20">·</span>
+            <span className="font-mono tabular-nums">
+              {plan.totalMinutes ? `~${Math.max(1, Math.round(plan.totalMinutes / 60))}h` : "—"}
             </span>
-            <span className="ml-auto flex items-center gap-1.5">
-              {(["high", "medium", "low"] as const).map((k) =>
-                p[k] > 0 ? (
-                  <span key={k} className="flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        k === "high" ? "bg-rose-400" : k === "medium" ? "bg-amber-400" : "bg-emerald-400"
-                      }`}
-                    />
-                    {p[k]}
-                  </span>
-                ) : null,
+            <div className="ml-auto flex items-center gap-1.5">
+              {p.high > 0 && (
+                <span className="inline-flex items-center gap-1 rounded bg-[#d4a853]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#d4a853]">
+                  H:{p.high}
+                </span>
               )}
-            </span>
+              {p.medium > 0 && (
+                <span className="inline-flex items-center gap-1 rounded bg-[#f4f3ee]/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#f4f3ee]/80">
+                  M:{p.medium}
+                </span>
+              )}
+              {p.low > 0 && (
+                <span className="inline-flex items-center gap-1 rounded bg-[#f4f3ee]/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[#9b9992]">
+                  L:{p.low}
+                </span>
+              )}
+            </div>
           </div>
+        </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-4">
-            <span className="text-sm font-semibold text-cyan-300 transition-colors group-hover:text-cyan-200">
-              Open plan
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-1 group-hover:text-white">
-              <path d="M5 12h14m0 0l-6-6m6 6l-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
+        <div className="mt-5 flex items-center justify-between border-t border-[#f4f3ee]/[0.06] pt-3.5">
+          <span className="text-xs font-medium text-[#d4a853]">
+            {percent === 100 ? "Completed" : "Open plan"}
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="h-4 w-4 text-[#9b9992] transition-transform group-hover:translate-x-0.5 group-hover:text-[#f4f3ee]"
+          >
+            <path d="M5 12h14m0 0l-6-6m6 6l-6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
       </Link>
     </motion.div>

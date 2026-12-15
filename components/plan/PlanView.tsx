@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ProgressRing } from "@/components/plan/ProgressRing";
 import { StepCard } from "@/components/plan/StepCard";
@@ -9,8 +10,11 @@ import { fireConfetti, fireBigConfetti } from "@/components/plan/Confetti";
 import type { PlanDto, PlanStepDto } from "@/lib/types";
 
 export function PlanView({ plan: initial }: { plan: PlanDto }) {
+  const router = useRouter();
   const [steps, setSteps] = useState<PlanStepDto[]>(initial.steps);
   const [pending, setPending] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const celebrated = useRef(false);
 
@@ -22,7 +26,7 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
   useEffect(() => {
     if (allDone && !celebrated.current) {
       celebrated.current = true;
-      const t = setTimeout(fireBigConfetti, 300);
+      const t = setTimeout(fireBigConfetti, 250);
       return () => clearTimeout(t);
     }
   }, [allDone]);
@@ -52,84 +56,130 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
     }
   }
 
+  async function handleDeletePlan() {
+    if (deleting) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/plans/${initial.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Couldn't delete this plan.");
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError((err as Error).message || "Couldn't delete this plan.");
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  }
+
   const created = new Date(initial.createdAt).toLocaleDateString(undefined, {
     month: "long",
     day: "numeric",
+    year: "numeric",
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-5 pb-24 pt-8 sm:px-7">
-      <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition-colors hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#9b9992] transition-colors hover:text-[#f4f3ee]"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5">
             <path d="M19 12H5m0 0l6-6m-6 6l6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           All plans
         </Link>
-      </motion.div>
 
-      <div className="glass-strong glow-border relative overflow-hidden rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
-        <div className="absolute -right-20 -top-24 h-56 w-56 rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
+        {!confirmDelete ? (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="rounded-lg border border-[#f4f3ee]/10 bg-[#111115] px-3 py-1.5 text-xs font-medium text-[#9b9992] transition-colors hover:border-[#f4f3ee]/25 hover:text-[#f4f3ee]"
+          >
+            Delete plan
+          </button>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDeletePlan}
+              disabled={deleting}
+              className="rounded-lg bg-[#d4a853] px-3 py-1.5 text-xs font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b] disabled:opacity-60"
+            >
+              {deleting ? "Deleting…" : "Confirm delete"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(false)}
+              disabled={deleting}
+              className="rounded-lg border border-[#f4f3ee]/12 px-3 py-1.5 text-xs font-medium text-[#9b9992] hover:text-[#f4f3ee]"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
 
-        <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-[#f4f3ee]/10 bg-[#111115] p-6 sm:p-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#9b9992]">
               <span>{created}</span>
               {initial.deadline && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 normal-case tracking-normal text-rose-300 ring-1 ring-rose-400/20">
-                  ⏰ {initial.deadline}
-                </span>
+                <>
+                  <span className="text-[#f4f3ee]/20">·</span>
+                  <span className="rounded border border-[#d4a853]/30 bg-[#d4a853]/10 px-2 py-0.5 text-[#d4a853]">
+                    {initial.deadline}
+                  </span>
+                </>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-0.5 normal-case tracking-normal text-cyan-300 ring-1 ring-cyan-400/20">
-                {steps.length} steps
-              </span>
+              <span className="text-[#f4f3ee]/20">·</span>
+              <span className="tabular-nums">{steps.length} steps</span>
               {initial.totalMinutes ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-500/10 px-2.5 py-0.5 normal-case tracking-normal text-fuchsia-300 ring-1 ring-fuchsia-400/20">
-                  ~{Math.round(initial.totalMinutes / 60)}h total
-                </span>
+                <>
+                  <span className="text-[#f4f3ee]/20">·</span>
+                  <span className="tabular-nums">~{Math.max(1, Math.round(initial.totalMinutes / 60))}h total</span>
+                </>
               ) : null}
             </div>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+
+            <h1 className="font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#f4f3ee] sm:text-3xl">
               {initial.title}
             </h1>
             {initial.summary && (
-              <p className="mt-3 max-w-xl leading-relaxed text-slate-400">{initial.summary}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#9b9992] sm:text-base">
+                {initial.summary}
+              </p>
             )}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 160 }}
-            className="shrink-0 self-start sm:self-center"
-          >
+          <div className="shrink-0 self-start sm:self-center">
             <ProgressRing percent={percent} />
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {initial.focus && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="relative mt-6 overflow-hidden rounded-2xl border border-violet-400/25 bg-violet-500/10 p-5"
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(139,92,246,0.25),transparent_55%)]" />
-          <div className="relative flex items-start gap-3">
-            <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-sm shadow-lg shadow-violet-500/40">
-              🎯
+        <div className="mt-5 rounded-2xl border border-[#d4a853]/30 bg-[#d4a853]/[0.06] p-5">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#d4a853]/35 bg-[#d4a853]/15 text-[#d4a853]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
             </span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-300">Focus here first</p>
-              <p className="mt-1 text-sm leading-relaxed text-violet-100 sm:text-base">{initial.focus}</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#d4a853]">
+                Primary focus
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[#f4f3ee]">{initial.focus}</p>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
 
       <AnimatePresence>
@@ -138,46 +188,42 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-6 overflow-hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+            className="mt-5 overflow-hidden rounded-xl border border-[#d4a853]/35 bg-[#d4a853]/10 px-4 py-3 text-sm text-[#f4f3ee]"
           >
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <div className="relative mt-12">
-        <div className="absolute bottom-0 left-[19px] top-0 w-0.5 bg-white/10 md:left-1/2 md:-translate-x-1/2" />
+      <div className="relative mt-10 pl-7 sm:pl-9">
+        <div className="absolute bottom-2 left-2.5 top-2 w-px bg-[#f4f3ee]/10 sm:left-3" />
         <motion.div
           initial={{ scaleY: 0 }}
-          animate={{ scaleY: steps.length ? Math.max(percent / 100, 0.04) : 0 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute bottom-0 left-[19px] top-0 w-0.5 origin-top bg-gradient-to-b from-rose-400 via-amber-400 to-emerald-400 md:left-1/2 md:-translate-x-1/2"
-          style={{ boxShadow: "0 0 12px rgba(34,211,238,0.5)" }}
+          animate={{ scaleY: steps.length ? Math.max(percent / 100, 0.03) : 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute bottom-2 left-2.5 top-2 w-px origin-top bg-[#d4a853] sm:left-3"
         />
 
-        <div className="space-y-8">
+        <div className="space-y-4">
           {steps.map((step, i) => {
             const isCurrent = i === currentIndex;
-            const even = i % 2 === 0;
             return (
-              <div key={step.id} className={`relative flex md:items-center ${even ? "" : ""}`}>
+              <div key={step.id} className="relative">
                 <span
-                  className={`absolute left-[19px] top-6 z-10 grid h-3.5 w-3.5 -translate-x-1/2 place-items-center rounded-full ring-4 ring-[#0b0d1c] ${
+                  className={`absolute -left-[22px] top-6 z-10 h-2.5 w-2.5 rounded-full ring-4 ring-[#0a0a0c] sm:-left-[28px] ${
                     step.done
-                      ? "bg-emerald-400"
+                      ? "bg-[#d4a853]"
                       : isCurrent
-                        ? "bg-violet-400"
-                        : "bg-slate-600"
+                        ? "bg-[#f4f3ee]"
+                        : "bg-[#9b9992]/40"
                   }`}
-                >
-                  {isCurrent && !step.done && (
-                    <span className="absolute inset-0 animate-pulse-ring rounded-full ring-2 ring-violet-400/60" />
-                  )}
-                </span>
-
-                <div className={`w-full pl-10 md:w-[calc(50%-2.5rem)] md:pl-0 ${even ? "md:mr-auto md:pr-0" : "md:ml-auto"}`}>
-                  <StepCard step={step} isCurrent={isCurrent} pending={pending === step.id} onToggle={toggle} />
-                </div>
+                />
+                <StepCard
+                  step={step}
+                  isCurrent={isCurrent}
+                  pending={pending === step.id}
+                  onToggle={toggle}
+                />
               </div>
             );
           })}
@@ -187,26 +233,27 @@ export function PlanView({ plan: initial }: { plan: PlanDto }) {
       <AnimatePresence>
         {allDone && (
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="relative mt-12 overflow-hidden rounded-3xl p-8 text-center"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-10 rounded-2xl border border-[#d4a853]/35 bg-[#111115] p-8 text-center"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-600/30 via-teal-600/20 to-cyan-600/30" />
-            <div className="noise-overlay absolute inset-0 opacity-30" />
-            <div className="relative">
-              <span className="text-5xl">🏆</span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-white">Mission accomplished!</h2>
-              <p className="mt-2 text-emerald-100">
-                Every step done. That&apos;s how momentum wins.
-              </p>
-              <Link
-                href="/dashboard"
-                className="mt-6 inline-block rounded-2xl bg-white px-6 py-3 text-sm font-bold text-emerald-700 shadow-xl transition-transform hover:scale-105 active:scale-95"
-              >
-                Back to dashboard
-              </Link>
+            <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full border border-[#d4a853]/40 bg-[#d4a853]/15 text-[#d4a853]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-5 w-5">
+                <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#f4f3ee]">
+              Plan complete
+            </h2>
+            <p className="mt-1.5 text-sm text-[#9b9992]">
+              Every step is checked off. Return to your dashboard when you&apos;re ready for the next goal.
+            </p>
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-block rounded-xl bg-[#d4a853] px-5 py-2.5 text-sm font-semibold text-[#0a0a0c] transition-colors hover:bg-[#e2ba6b]"
+            >
+              Back to dashboard
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

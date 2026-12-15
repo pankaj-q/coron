@@ -4,14 +4,10 @@ export function BackgroundFX() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#05060f]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0a0a0c]"
     >
-      <div className="absolute -top-48 -left-40 h-[42rem] w-[42rem] rounded-full bg-violet-700/10 blur-[130px] animate-glow" />
-      <div className="absolute top-1/3 -right-48 h-[36rem] w-[36rem] rounded-full bg-cyan-600/10 blur-[130px] animate-glow [animation-delay:1.4s]" />
-      <div className="absolute bottom-[-10rem] left-1/4 h-[32rem] w-[32rem] rounded-full bg-fuchsia-700/8 blur-[130px] animate-glow [animation-delay:2.6s]" />
-      <div className="absolute inset-0 noise-overlay opacity-25" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:58px_58px]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(5,6,15,0.9)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_-10%,rgba(212,168,83,0.06),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_110%,rgba(244,243,238,0.025),transparent_70%)]" />
     </div>
   );
 }

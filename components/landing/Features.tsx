@@ -1,133 +1,109 @@
 const cards = [
   {
-    num: "#1",
-    title: "Plan",
-    headline: "From one sentence to a schedule",
-    body: "Type your goal the way you'd say it. Coron turns it into structured, step-by-step action.",
+    num: "01",
+    title: "Natural input",
+    headline: "One sentence to structured steps",
+    body: "Describe your goal the way you think about it. Coron breaks it into concrete, ordered milestones.",
     visual: (
-      <div className="flex items-center gap-3">
-        <div className="flex-1 rounded-xl border border-white/10 bg-white/5 p-3 text-center font-mono text-[11px] tracking-[0.1em] text-slate-300">
-          Launch my portfolio
+      <div className="flex items-center justify-between gap-3 font-mono text-[11px]">
+        <div className="flex-1 truncate rounded-lg border border-[#f4f3ee]/10 bg-[#0a0a0c] px-3 py-2.5 text-[#9b9992]">
+          Prep data interview
         </div>
-        <span className="font-mono text-cyan-300">→</span>
-        <div className="flex-1 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 p-3 text-center font-mono text-[11px] tracking-[0.1em] text-white">
-          6 steps · 28h
+        <span className="text-[#d4a853]">→</span>
+        <div className="rounded-lg border border-[#d4a853]/30 bg-[#d4a853]/10 px-3 py-2.5 text-[#d4a853]">
+          6 steps · 14h
         </div>
       </div>
     ),
   },
   {
-    num: "#2",
-    title: "Prioritize",
-    headline: "What moves the needle",
-    body: "Every step gets high, medium, or low priority — decided for you, instantly.",
+    num: "02",
+    title: "Clear priority",
+    headline: "Focus on what moves the needle",
+    body: "Every step is ranked high, medium, or low so you always know what cannot slip.",
     visual: (
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {[
-          { label: "HIGH", w: "w-full", fill: "bg-gradient-to-r from-violet-500 to-violet-400" },
-          { label: "MED", w: "w-2/3", fill: "bg-cyan-500/80" },
-          { label: "LOW", w: "w-1/3", fill: "bg-slate-600" },
-        ].map((p) => (
-          <div key={p.label} className="flex items-center gap-3">
-            <span className="w-14 font-mono text-[11px] tracking-[0.1em] text-slate-400">{p.label}</span>
-            <span className={`h-2 rounded-full ${p.w} ${p.fill}`} />
+          { label: "HIGH", w: "w-full", tone: "bg-[#d4a853]" },
+          { label: "MED", w: "w-2/3", tone: "bg-[#f4f3ee]/60" },
+          { label: "LOW", w: "w-1/3", tone: "bg-[#f4f3ee]/20" },
+        ].map((row) => (
+          <div key={row.label} className="flex items-center gap-3">
+            <span className="w-10 font-mono text-[10px] tracking-wider text-[#9b9992]">
+              {row.label}
+            </span>
+            <span className={`h-1.5 rounded-full ${row.w} ${row.tone}`} />
           </div>
         ))}
       </div>
     ),
   },
   {
-    num: "#3",
-    title: "Schedule",
-    headline: "Timed to your pace",
-    body: "Realistic slots and durations, spread across your day and week.",
+    num: "03",
+    title: "Time blocks",
+    headline: "Realistic durations and timing",
+    body: "Each action includes when to do it and an estimated minute budget aligned with your deadline.",
     visual: (
-      <div className="space-y-1.5">
-        {[
-          ["Mon", [0, 1, 1, 0, 0]],
-          ["Tue", [1, 1, 1, 1, 0]],
-          ["Wed", [0, 0, 1, 1, 0]],
-          ["Thu", [1, 1, 0, 0, 0]],
-          ["Fri", [0, 1, 1, 1, 1]],
-        ].map(([day, cells]) => (
-          <div key={day as string} className="flex items-center gap-2">
-            <span className="w-9 font-mono text-[10px] tracking-[0.1em] text-slate-500">{day}</span>
-            <div className="flex flex-1 gap-1">
-              {(cells as number[]).map((c, i) => (
-                <span
-                  key={i}
-                  className={`h-5 flex-1 rounded-sm ${c ? "bg-gradient-to-br from-violet-500 to-cyan-400" : "border border-white/10"}`}
-                />
-              ))}
-            </div>
-          </div>
+      <div className="grid grid-cols-5 gap-1.5">
+        {[1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1].map((filled, idx) => (
+          <span
+            key={idx}
+            className={`h-4 rounded-sm ${
+              filled ? "bg-[#d4a853]/80" : "border border-[#f4f3ee]/10 bg-[#0a0a0c]"
+            }`}
+          />
         ))}
       </div>
     ),
   },
   {
-    num: "#4",
-    title: "Track",
-    headline: "Progress you can see",
-    body: "Check off steps, watch the ring fill, and know exactly what's next.",
+    num: "04",
+    title: "Live progress",
+    headline: "Check off work as you go",
+    body: "Watch your completion ring advance in real time while the next unfinished step stays highlighted.",
     visual: (
-      <div className="flex items-center gap-5">
-        <div className="relative">
-          <svg viewBox="0 0 100 100" className="h-20 w-20 -rotate-90">
-            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />
+      <div className="flex items-center gap-4">
+        <div className="relative h-14 w-14 shrink-0">
+          <svg viewBox="0 0 60 60" className="h-14 w-14 -rotate-90">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(244,243,238,0.1)" strokeWidth="5" />
             <circle
-              cx="50"
-              cy="50"
-              r="42"
+              cx="30"
+              cy="30"
+              r="24"
               fill="none"
-              stroke="#22d3ee"
-              strokeWidth="10"
+              stroke="#d4a853"
+              strokeWidth="5"
               strokeLinecap="round"
-              strokeDasharray="263.9"
-              strokeDashoffset="88"
+              strokeDasharray="150.8"
+              strokeDashoffset="50"
             />
           </svg>
-          <span className="absolute inset-0 grid place-items-center font-mono text-sm text-white">67%</span>
+          <span className="absolute inset-0 grid place-items-center font-mono text-[11px] font-bold text-[#f4f3ee]">
+            67%
+          </span>
         </div>
-        <div className="flex-1 space-y-2">
-          {[
-            { t: "Define positioning", done: true },
-            { t: "Build core sections", done: true },
-            { t: "Collect testimonials", done: false },
-          ].map((s) => (
-            <div key={s.t} className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.05em]">
-              <span
-                className={`grid h-3.5 w-3.5 place-items-center rounded-full ${s.done ? "bg-gradient-to-br from-violet-500 to-cyan-400" : "border border-white/25"}`}
-              >
-                {s.done && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" className="h-2 w-2">
-                    <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </span>
-              <span className={s.done ? "text-slate-500 line-through" : "text-slate-300"}>{s.t}</span>
-            </div>
-          ))}
+        <div className="min-w-0 flex-1 space-y-1.5 font-mono text-[11px]">
+          <p className="truncate text-[#9b9992] line-through">Define positioning</p>
+          <p className="truncate text-[#f4f3ee]">Draft case studies</p>
         </div>
       </div>
     ),
   },
   {
-    num: "#5",
-    title: "Remember",
-    headline: "Pick up where you left off",
-    body: "Your plans live in your account. Reopen any goal and continue exactly where you stopped.",
+    num: "05",
+    title: "Persistence",
+    headline: "Every plan saved to your workspace",
+    body: "Return to any active goal across devices and pick up at the exact step where you paused.",
     visual: (
       <div className="space-y-2">
         {[
-          { t: "Launch my portfolio", pct: "w-1/2" },
-          { t: "Data-science interview", pct: "w-1/3" },
-          { t: "Learn React deeply", pct: "w-full" },
-        ].map((p) => (
-          <div key={p.t} className="flex items-center gap-3">
-            <span className="flex-1 truncate font-mono text-[11px] tracking-[0.05em] text-slate-300">{p.t}</span>
-            <span className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
-              <span className={`block h-full ${p.pct} rounded-full bg-gradient-to-r from-violet-500 to-cyan-400`} />
+          { label: "Portfolio launch", pct: "w-3/4" },
+          { label: "Interview prep", pct: "w-1/2" },
+        ].map((item) => (
+          <div key={item.label} className="flex items-center gap-3">
+            <span className="flex-1 truncate font-mono text-[11px] text-[#9b9992]">{item.label}</span>
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-[#f4f3ee]/10">
+              <span className={`block h-full ${item.pct} rounded-full bg-[#d4a853]`} />
             </span>
           </div>
         ))}
@@ -135,22 +111,18 @@ const cards = [
     ),
   },
   {
-    num: "#6",
-    title: "Finish",
-    headline: "Cross the finish line",
-    body: "Work the steps in order and check every box. A goal isn't real until it's done.",
+    num: "06",
+    title: "Completion",
+    headline: "Finish with zero loose ends",
+    body: "Stay anchored to your primary focus note from the first step until every milestone is checked off.",
     visual: (
-      <div className="flex flex-col items-center gap-4">
-        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-400 shadow-lg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" className="h-8 w-8">
-            <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <p className="text-center font-mono text-[11px] leading-[1.7] tracking-[0.12em] text-slate-400">
-          ALL 6 STEPS COMPLETED
-          <br />
-          <span className="text-cyan-300">GOAL ACHIEVED ✓</span>
-        </p>
+      <div className="flex items-center justify-between rounded-lg border border-[#d4a853]/25 bg-[#d4a853]/10 px-3.5 py-2.5">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#d4a853]">
+          All steps complete
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d4a853" strokeWidth="2.2" className="h-4 w-4">
+          <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
     ),
   },
@@ -158,35 +130,36 @@ const cards = [
 
 export function Features() {
   return (
-    <section id="features" className="relative py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-14 flex items-center justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-cyan-300">FEATURES</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              The whole journey, handled.
-            </h2>
-          </div>
-          <span className="hidden rounded-full glass px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-violet-300/80 sm:inline-block">
-            GOAL → PLAN → DONE
-          </span>
+    <section id="features" className="border-t border-[#f4f3ee]/[0.08] py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#d4a853]">
+            Capabilities
+          </p>
+          <h2 className="mt-2.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#f4f3ee] sm:text-3xl">
+            Quiet precision from start to finish.
+          </h2>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {cards.map((card) => (
-            <article key={card.num} className="group rounded-3xl glass p-7 transition-all duration-300 hover:-translate-y-1 hover:bg-white/8">
+            <article
+              key={card.num}
+              className="flex flex-col justify-between rounded-2xl border border-[#f4f3ee]/[0.08] bg-[#111115] p-6 transition-colors hover:border-[#f4f3ee]/16"
+            >
               <div>
-                <p className="font-mono text-xs tracking-[0.18em] text-violet-300/80">
-                  {card.num} {card.title}
-                </p>
-                <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-white">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[#9b9992]">
+                  <span className="text-[#d4a853]">{card.num}</span>
+                  <span>{card.title}</span>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold tracking-[-0.015em] text-[#f4f3ee]">
                   {card.headline}
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#9b9992]">{card.body}</p>
               </div>
-              <div className="mt-6 rounded-2xl border border-white/5 bg-[#0b0d1c]/60 p-5">
+              <div className="mt-6 rounded-xl border border-[#f4f3ee]/[0.06] bg-[#0a0a0c]/70 p-4">
                 {card.visual}
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-slate-400">{card.body}</p>
             </article>
           ))}
         </div>

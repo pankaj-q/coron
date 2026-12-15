@@ -7,7 +7,7 @@ import { BackgroundFX } from "@/components/ui/BackgroundFX";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen text-[#e8ebff]">
+    <div className="relative min-h-screen text-[#f4f3ee]">
       <BackgroundFX />
       <Navbar />
       <main>
