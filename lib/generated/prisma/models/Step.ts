@@ -497,12 +497,8 @@ export type StepUncheckedUpdateManyWithoutPlanNestedInput = {
   deleteMany?: Prisma.StepScalarWhereInput | Prisma.StepScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type StepCreateWithoutPlanInput = {
@@ -534,6 +530,7 @@ export type StepCreateOrConnectWithoutPlanInput = {
 
 export type StepCreateManyPlanInputEnvelope = {
   data: Prisma.StepCreateManyPlanInput | Prisma.StepCreateManyPlanInput[]
+  skipDuplicates?: boolean
 }
 
 export type StepUpsertWithWhereUniqueWithoutPlanInput = {
@@ -1357,6 +1354,7 @@ export type StepCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data used to create many Steps.
    */
   data: Prisma.StepCreateManyInput | Prisma.StepCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1375,6 +1373,7 @@ export type StepCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many Steps.
    */
   data: Prisma.StepCreateManyInput | Prisma.StepCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

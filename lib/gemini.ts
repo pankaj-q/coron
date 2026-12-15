@@ -57,8 +57,12 @@ export function normalizePlan(raw: unknown): GeneratedPlan {
 }
 
 export async function generatePlan(task: string, deadline?: string): Promise<GeneratedPlan> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === "YOUR_GEMINI_KEY_HERE") {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (
+    !apiKey ||
+    apiKey === "YOUR_GEMINI_KEY_HERE" ||
+    apiKey === "paste-your-gemini-key-here"
+  ) {
     throw new Error("Gemini API key is not configured. Add GEMINI_API_KEY to .env");
   }
 

@@ -604,6 +604,7 @@ export type PlanCreateOrConnectWithoutUserInput = {
 
 export type PlanCreateManyUserInputEnvelope = {
   data: Prisma.PlanCreateManyUserInput | Prisma.PlanCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type PlanUpsertWithWhereUniqueWithoutUserInput = {
@@ -1558,6 +1559,7 @@ export type PlanCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data used to create many Plans.
    */
   data: Prisma.PlanCreateManyInput | Prisma.PlanCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1576,6 +1578,7 @@ export type PlanCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many Plans.
    */
   data: Prisma.PlanCreateManyInput | Prisma.PlanCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -4,11 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/dal";
 import { serializePlan, completion } from "@/lib/serialize";
 import { rateLimit } from "@/lib/rate-limit";
+import { verifyCsrfOrigin } from "@/lib/security";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
+const idSchema = z.string().trim().min(1).max(64);
+
 const patchSchema = z.object({
-  stepId: z.string().optional(),
+  stepId: z.string().trim().min(1).max(64),
   done: z.boolean().optional(),
 });
 
@@ -18,6 +21,9 @@ export async function GET(_req: NextRequest, ctx: RouteCtx) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
+  if (!idSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
+  }
 
   const plan = await prisma.plan.findFirst({
     where: { id, userId: session.userId },
@@ -31,11 +37,18 @@ export async function GET(_req: NextRequest, ctx: RouteCtx) {
 }
 
 export async function PATCH(req: NextRequest, ctx: RouteCtx) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
+  if (!idSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
+  }
 
   const rl = rateLimit(`plan-update:${session.userId}`, 60, 60_000);
   if (!rl.allowed) {
@@ -47,7 +60,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
 
   const body = await req.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
-  if (!parsed.success || !parsed.data.stepId) {
+  if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
@@ -59,12 +72,12 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
     return NextResponse.json({ error: "Plan not found" }, { status: 404 });
   }
 
-  const step = plan.steps.find((s) => s.id === parsed.data!.stepId);
+  const step = plan.steps.find((s) => s.id === parsed.data.stepId);
   if (!step) {
     return NextResponse.json({ error: "Step not found" }, { status: 404 });
   }
 
-  const done = parsed.data!.done ?? !step.done;
+  const done = parsed.data.done ?? !step.done;
 
   const updated = await prisma.step.update({
     where: { id: step.id },
@@ -72,7 +85,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
   });
 
   const refreshed = await prisma.plan.findFirst({
-    where: { id },
+    where: { id, userId: session.userId },
     include: { steps: true },
   });
 
@@ -82,20 +95,26 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
   });
 }
 
-export async function DELETE(_req: NextRequest, ctx: RouteCtx) {
+export async function DELETE(req: NextRequest, ctx: RouteCtx) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
+  if (!idSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
+  }
 
-  const plan = await prisma.plan.findFirst({
+  const deleted = await prisma.plan.deleteMany({
     where: { id, userId: session.userId },
   });
-  if (!plan) {
+  if (deleted.count === 0) {
     return NextResponse.json({ error: "Plan not found" }, { status: 404 });
   }
 
-  await prisma.plan.delete({ where: { id } });
   return NextResponse.json({ success: true });
 }

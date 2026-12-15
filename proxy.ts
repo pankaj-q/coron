@@ -6,17 +6,10 @@ export default async function proxy(req: NextRequest) {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   const session = await decrypt(token);
 
-  const isProtected = path.startsWith("/dashboard");
-  const isGuestOnly = path === "/login" || path === "/signup" || path === "/verify-email";
-
-  if (isProtected && !session) {
+  if (path.startsWith("/dashboard") && !session) {
     const url = new URL("/login", req.nextUrl);
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
-  }
-
-  if (isGuestOnly && session) {
-    return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
   }
 
   return NextResponse.next();

@@ -2,24 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { encrypt, SESSION_COOKIE } from "@/lib/session";
+import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
-  email: z.string().email().max(120),
+  email: z.string().trim().email().max(120),
   password: z.string().min(1).max(100),
 });
 
+// Valid bcrypt hash used when a user does not exist to keep response timing uniform.
+const DUMMY_PASSWORD_HASH = "$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW";
+
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown";
-  const rl = rateLimit(`login:${ip}`, 15, 60_000);
-  if (!rl.allowed) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  const ipLimit = rateLimit(`login:ip:${ip}`, 20, 60_000);
+  if (!ipLimit.allowed) {
     return NextResponse.json(
       { error: "Too many attempts. Please try again later." },
       {
         status: 429,
         headers: {
-          "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)),
+          "Retry-After": String(Math.ceil((ipLimit.resetAt - Date.now()) / 1000)),
         },
       },
     );
@@ -28,40 +36,54 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Please enter a valid email and password." }, { status: 400 });
-  }
-
-  const { email, password } = parsed.data;
-  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
-  }
-
-  if (!user.emailVerified) {
     return NextResponse.json(
-      {
-        error: "Please verify your email before logging in.",
-        needsVerification: true,
-        email: user.email,
-      },
-      { status: 403 },
+      { error: "Please enter a valid email and password." },
+      { status: 400 },
     );
   }
 
-  const token = await encrypt({
-    userId: user.id,
-    name: user.name,
-    email: user.email,
-    image: user.image,
-  });
-  const res = NextResponse.json({ success: true });
-  res.cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-  return res;
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const emailLimit = rateLimit(`login:email:${normalizedEmail}`, 8, 5 * 60_000);
+  if (!emailLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many login attempts for this email. Please wait a few minutes." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((emailLimit.resetAt - Date.now()) / 1000)),
+        },
+      },
+    );
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, passwordHash: true, tokenVersion: true },
+    });
+
+    const passwordValid = await bcrypt.compare(
+      parsed.data.password,
+      user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+    );
+
+    if (!user || !passwordValid) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    const token = await encrypt({
+      userId: user.id,
+      tokenVersion: user.tokenVersion,
+    });
+
+    const res = NextResponse.json({ success: true });
+    res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(req));
+    return res;
+  } catch (err) {
+    console.error("[login] error:", err);
+    return NextResponse.json(
+      { error: "Could not sign in right now. Check server configuration." },
+      { status: 500 },
+    );
+  }
 }

@@ -3,6 +3,7 @@ type Bucket = {
   resetAt: number;
 };
 
+const MAX_BUCKETS = 10_000;
 const buckets = new Map<string, Bucket>();
 
 setInterval(() => {
@@ -17,6 +18,10 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   const bucket = buckets.get(key);
 
   if (!bucket || bucket.resetAt < now) {
+    if (!bucket && buckets.size >= MAX_BUCKETS) {
+      const oldestKey = buckets.keys().next().value;
+      if (oldestKey !== undefined) buckets.delete(oldestKey);
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
   }

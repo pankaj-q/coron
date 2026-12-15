@@ -2,25 +2,34 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { issueVerificationCode } from "@/lib/verify";
+import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
+import { getClientIp, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
-  name: z.string().min(2).max(60),
-  email: z.string().email().max(120),
-  password: z.string().min(8).max(100),
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(60),
+  email: z.string().trim().email("Please enter a valid email.").max(120),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(100)
+    .refine((val) => val.trim().length >= 8, "Password cannot be only spaces."),
 });
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown";
-  const rl = rateLimit(`register:${ip}`, 10, 60_000);
-  if (!rl.allowed) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  const ipLimit = rateLimit(`register:ip:${ip}`, 10, 60_000);
+  if (!ipLimit.allowed) {
     return NextResponse.json(
       { error: "Too many attempts. Please try again later." },
       {
         status: 429,
         headers: {
-          "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)),
+          "Retry-After": String(Math.ceil((ipLimit.resetAt - Date.now()) / 1000)),
         },
       },
     );
@@ -38,23 +47,54 @@ export async function POST(req: NextRequest) {
   const { name, email, password } = parsed.data;
   const normalizedEmail = email.toLowerCase();
 
-  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-  if (existing) {
+  const emailLimit = rateLimit(`register:email:${normalizedEmail}`, 5, 60_000);
+  if (!emailLimit.allowed) {
     return NextResponse.json(
-      { error: "An account with this email already exists." },
-      { status: 409 },
+      { error: "Too many attempts for this email. Please wait a minute." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((emailLimit.resetAt - Date.now()) / 1000)),
+        },
+      },
     );
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
-  await prisma.user.create({
-    data: { name, email: normalizedEmail, passwordHash },
-  });
+  try {
+    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (existing) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 },
+      );
+    }
 
-  const code = await issueVerificationCode(normalizedEmail);
-  return NextResponse.json({
-    success: true,
-    requiresVerification: true,
-    devCode: process.env.NODE_ENV === "production" ? undefined : code,
-  });
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await prisma.user.create({
+      data: { name, email: normalizedEmail, passwordHash },
+      select: { id: true, tokenVersion: true },
+    });
+
+    const token = await encrypt({
+      userId: user.id,
+      tokenVersion: user.tokenVersion,
+    });
+
+    const res = NextResponse.json({ success: true }, { status: 201 });
+    res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(req));
+    return res;
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === "P2002") {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 },
+      );
+    }
+    console.error("[register] error:", err);
+    return NextResponse.json(
+      { error: "Could not create account right now. Check server configuration." },
+      { status: 500 },
+    );
+  }
 }

@@ -5,10 +5,11 @@ import { getSession } from "@/lib/dal";
 import { generatePlan, PlanQuotaError } from "@/lib/gemini";
 import { serializePlan } from "@/lib/serialize";
 import { rateLimit } from "@/lib/rate-limit";
+import { verifyCsrfOrigin } from "@/lib/security";
 
 const createSchema = z.object({
-  task: z.string().min(3).max(2000),
-  deadline: z.string().max(200).optional(),
+  task: z.string().trim().min(3).max(2000),
+  deadline: z.string().trim().max(200).optional(),
 });
 
 export const maxDuration = 60;
@@ -29,6 +30,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
