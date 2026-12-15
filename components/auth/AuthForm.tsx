@@ -8,6 +8,19 @@ import { LogoMark } from "@/components/ui/Logo";
 
 type Mode = "login" | "signup";
 
+function sanitizeNextPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
+    return "/dashboard";
+  }
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    if (parsed.origin !== window.location.origin) return "/dashboard";
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "/dashboard";
+  }
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -37,11 +50,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         return;
       }
 
-      const rawNext = isLogin ? searchParams.get("next") : null;
-      const safeNext =
-        rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\")
-          ? rawNext
-          : "/dashboard";
+      const safeNext = isLogin ? sanitizeNextPath(searchParams.get("next")) : "/dashboard";
       router.push(safeNext);
       router.refresh();
     } catch {
@@ -117,6 +126,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={isLogin ? 1 : 8}
+                  maxLength={72}
                   placeholder={isLogin ? "Your password" : "At least 8 characters"}
                   className={inputCls}
                 />

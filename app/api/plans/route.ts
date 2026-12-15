@@ -5,7 +5,7 @@ import { getSession } from "@/lib/dal";
 import { generatePlan, PlanQuotaError } from "@/lib/gemini";
 import { serializePlan } from "@/lib/serialize";
 import { rateLimit } from "@/lib/rate-limit";
-import { verifyCsrfOrigin } from "@/lib/security";
+import { readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 const createSchema = z.object({
   task: z.string().trim().min(3).max(2000),
@@ -18,6 +18,19 @@ export async function GET() {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rl = rateLimit(`plans-list:${session.userId}`, 60, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please slow down." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)),
+        },
+      },
+    );
   }
 
   const plans = await prisma.plan.findMany({
@@ -52,13 +65,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  const parsed = createSchema.safeParse(body);
+  const rawBody = await readJsonBody(req, 8_192);
+  if (!rawBody.ok) {
+    return NextResponse.json({ error: rawBody.error }, { status: rawBody.status });
+  }
+
+  const parsed = createSchema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Please describe your task." }, { status: 400 });
   }
 
-  const { task, deadline } = parsed.data;
+  const { task } = parsed.data;
+  const deadline = parsed.data.deadline || undefined;
 
   let generated;
   try {
@@ -90,7 +108,7 @@ export async function POST(req: NextRequest) {
   }
 
   const plan = await prisma.$transaction(async (tx) => {
-    const created = await tx.plan.create({
+    return tx.plan.create({
       data: {
         userId: session.userId,
         title: generated.title,
@@ -112,7 +130,6 @@ export async function POST(req: NextRequest) {
       },
       include: { steps: true },
     });
-    return created;
   });
 
   return NextResponse.json({ plan: serializePlan(plan) }, { status: 201 });

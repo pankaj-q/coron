@@ -8,11 +8,23 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function getDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL?.trim();
-  if (!url || url.includes("USER:PASSWORD@HOST")) {
+  const raw = process.env.DATABASE_URL?.trim();
+  if (!raw || raw.includes("USER:PASSWORD@HOST")) {
     throw new Error("DATABASE_URL is not configured. Add your PostgreSQL connection string to .env.");
   }
-  return url;
+
+  try {
+    const parsed = new URL(raw);
+    if (
+      parsed.searchParams.get("sslmode") === "require" &&
+      !parsed.searchParams.has("uselibpqcompat")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+    }
+    return parsed.toString();
+  } catch {
+    return raw;
+  }
 }
 
 function createClient() {
@@ -21,7 +33,15 @@ function createClient() {
     new Pool({
       connectionString: getDatabaseUrl(),
       max: 10,
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 10_000,
     });
+
+  if (!globalForPrisma.pgPool) {
+    pool.on("error", (err) => {
+      console.error("[prisma] idle PostgreSQL pool error:", err.message);
+    });
+  }
 
   if (process.env.NODE_ENV !== "production") {
     globalForPrisma.pgPool = pool;

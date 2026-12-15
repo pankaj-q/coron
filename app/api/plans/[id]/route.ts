@@ -4,14 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/dal";
 import { serializePlan, completion } from "@/lib/serialize";
 import { rateLimit } from "@/lib/rate-limit";
-import { verifyCsrfOrigin } from "@/lib/security";
+import { readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
-const idSchema = z.string().trim().min(1).max(64);
+const idSchema = z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9_-]+$/);
 
 const patchSchema = z.object({
-  stepId: z.string().trim().min(1).max(64),
+  stepId: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9_-]+$/),
   done: z.boolean().optional(),
 });
 
@@ -20,6 +20,12 @@ export async function GET(_req: NextRequest, ctx: RouteCtx) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const rl = rateLimit(`plan-read:${session.userId}`, 120, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+  }
+
   const { id } = await ctx.params;
   if (!idSchema.safeParse(id).success) {
     return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
@@ -58,8 +64,12 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  const parsed = patchSchema.safeParse(body);
+  const rawBody = await readJsonBody(req, 4_096);
+  if (!rawBody.ok) {
+    return NextResponse.json({ error: rawBody.error }, { status: rawBody.status });
+  }
+
+  const parsed = patchSchema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
@@ -104,6 +114,12 @@ export async function DELETE(req: NextRequest, ctx: RouteCtx) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const rl = rateLimit(`plan-delete:${session.userId}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+  }
+
   const { id } = await ctx.params;
   if (!idSchema.safeParse(id).success) {
     return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });

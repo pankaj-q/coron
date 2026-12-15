@@ -150,6 +150,7 @@ export function CreatePlan() {
               value={task}
               onChange={(e) => setTask(e.target.value)}
               rows={3}
+              maxLength={2000}
               placeholder="e.g. Prepare for my data-science interview on Friday"
               className="w-full resize-none rounded-2xl border border-white/10 bg-white/5 py-3.5 pl-11 pr-14 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
             />
@@ -184,6 +185,7 @@ export function CreatePlan() {
                   id="deadline"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
+                  maxLength={200}
                   placeholder="e.g. this Friday · today by 6pm · before my trip"
                   className="w-full rounded-2xl border border-white/10 bg-white/5 py-3.5 pl-11 pr-4 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/20"
                 />

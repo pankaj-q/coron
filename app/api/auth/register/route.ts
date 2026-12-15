@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
-import { getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import { getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(60),
@@ -12,7 +12,7 @@ const schema = z.object({
   password: z
     .string()
     .min(8, "Password must be at least 8 characters.")
-    .max(100)
+    .max(72, "Password must be at most 72 characters.")
     .refine((val) => val.trim().length >= 8, "Password cannot be only spaces."),
 });
 
@@ -35,8 +35,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const rawBody = await readJsonBody(req, 4_096);
+  if (!rawBody.ok) {
+    return NextResponse.json({ error: rawBody.error }, { status: rawBody.status });
+  }
+
+  const parsed = schema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Please check your details.", details: parsed.error.flatten().fieldErrors },

@@ -4,11 +4,11 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { encrypt, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
-import { getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import { getClientIp, readJsonBody, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
   email: z.string().trim().email().max(120),
-  password: z.string().min(1).max(100),
+  password: z.string().min(1).max(72),
 });
 
 // Valid bcrypt hash used when a user does not exist to keep response timing uniform.
@@ -33,8 +33,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const rawBody = await readJsonBody(req, 4_096);
+  if (!rawBody.ok) {
+    return NextResponse.json({ error: rawBody.error }, { status: rawBody.status });
+  }
+
+  const parsed = schema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Please enter a valid email and password." },

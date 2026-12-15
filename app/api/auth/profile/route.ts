@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/dal";
 import { rateLimit } from "@/lib/rate-limit";
-import { validateAvatarDataUrl, verifyCsrfOrigin } from "@/lib/security";
+import { readJsonBody, validateAvatarDataUrl, verifyCsrfOrigin } from "@/lib/security";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(60).optional(),
@@ -31,15 +31,22 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const rawBody = await readJsonBody(req, 600_000);
+  if (!rawBody.ok) {
+    return NextResponse.json({ error: rawBody.error }, { status: rawBody.status });
+  }
+
+  const parsed = schema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Please check your details." }, { status: 400 });
   }
 
   const { name, image } = parsed.data;
-  let validatedImage: string | null | undefined = undefined;
+  if (name === undefined && image === undefined) {
+    return NextResponse.json({ error: "No changes provided." }, { status: 400 });
+  }
 
+  let validatedImage: string | null | undefined = undefined;
   if (image !== undefined) {
     if (image === "") {
       validatedImage = null;

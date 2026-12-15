@@ -104,7 +104,8 @@ export async function generatePlan(task: string, deadline?: string): Promise<Gen
           "Gemini's free quota is temporarily exhausted.",
           retryMatch ? Math.ceil(parseFloat(retryMatch[1])) : 60,
         );
-        break;
+        console.warn(`[gemini] model "${model}" hit quota; trying next fallback`);
+        continue;
       }
       console.warn(`[gemini] model "${model}" failed: ${message}`);
     }

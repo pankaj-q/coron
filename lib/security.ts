@@ -46,13 +46,43 @@ export function verifyCsrfOrigin(req: NextRequest): boolean {
   return true;
 }
 
+export async function readJsonBody(
+  req: NextRequest,
+  maxBytes = 16_384,
+): Promise<{ ok: true; data: unknown } | { ok: false; status: number; error: string }> {
+  const contentLength = req.headers.get("content-length");
+  if (contentLength) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return { ok: false, status: 413, error: "Request body is too large." };
+    }
+  }
+
+  try {
+    const text = await req.text();
+    if (Buffer.byteLength(text, "utf8") > maxBytes) {
+      return { ok: false, status: 413, error: "Request body is too large." };
+    }
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON payload." };
+  }
+}
+
 export function safeRedirectPath(target: string | null | undefined, fallback = "/dashboard"): string {
   if (!target) return fallback;
   const trimmed = target.trim();
-  if (!trimmed.startsWith("/")) return fallback;
-  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return fallback;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return fallback;
+  }
   if (/[\x00-\x1f\x7f]/.test(trimmed)) return fallback;
-  return trimmed;
+  try {
+    const parsed = new URL(trimmed, "http://localhost");
+    if (parsed.origin !== "http://localhost") return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 function hasMagicBytes(mime: string, bytes: Buffer): boolean {
@@ -102,6 +132,10 @@ export function validateAvatarDataUrl(
   const bytes = Buffer.from(base64, "base64");
   if (bytes.length === 0 || bytes.length > MAX_AVATAR_BYTES) {
     return { ok: false, error: "Image is too large. Try a smaller photo." };
+  }
+
+  if (bytes.toString("base64") !== base64) {
+    return { ok: false, error: "Malformed image encoding." };
   }
 
   if (!hasMagicBytes(mime, bytes)) {

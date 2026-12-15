@@ -7,7 +7,9 @@ export default async function proxy(req: NextRequest) {
   const session = await decrypt(token);
 
   if (path.startsWith("/dashboard") && !session) {
-    const url = new URL("/login", req.nextUrl);
+    const url = req.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
